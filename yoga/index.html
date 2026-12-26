@@ -165,8 +165,8 @@ footer{color:var(--soft);font-size:13px;margin:34px 0 calc(env(safe-area-inset-b
 {
 /* ---------- line drawings (side view, facing right) ---------- */
 const F={
-stand:{H:[50,14],N:[50,23],P:[50,49],K:[50,70],Fo:[50,92],E:[51,36],W:[51,50]},
-armsup:{H:[50,14],N:[50,23],P:[50,49],K:[50,70],Fo:[50,92],E:[48,9],W:[46,-5]},
+stand:{H:[50,14],N:[50,23],P:[50,49],K:[47,70],Fo:[46,92],K2:[53,70],F2:[54,92],E:[44,36],W:[42,50],E2:[56,36],W2:[58,50]},
+armsup:{H:[50,14],N:[50,23],P:[50,49],K:[47,70],Fo:[46,92],K2:[53,70],F2:[54,92],E:[42,11],W:[37,-2],E2:[58,11],W2:[63,-2]},
 fold:{H:[58,83],N:[56,73],P:[47,49],K:[48,70],Fo:[49,92],E:[59,84],W:[60,92]},
 half:{H:[78,40],N:[70,44],P:[46,50],K:[47,71],Fo:[48,92],E:[69,58],W:[64,70]},
 plank:{H:[85,77],N:[77,80],P:[53,83],K:[37,86],Fo:[20,90],E:[66,82],W:[70,92]},
@@ -406,7 +406,8 @@ async function wake(on){try{if(on&&navigator.wakeLock)lock=await navigator.wakeL
 document.addEventListener('visibilitychange',()=>{if(P&&document.visibilityState==='visible')wake(true)});
 
 function start(steps,at,mode){
- P={steps,i:at,ph:-1,run:true,timer:0,mode,t0:Date.now()};
+ P={steps,i:at,ph:-1,run:true,timer:0,mode,t0:Date.now(),cum:[]};
+ let tot=0;steps.forEach(x=>{P.cum.push(tot);tot+=x.secs?x.secs:x.ph+(x.hold?2:0)});P.tot=tot;
  $('play').classList.add('on');$('stage').style.display='';$('ctl').style.display='';$('next').style.display='';$('doneView').style.display='none';
  document.body.style.overflow='hidden';
  wake(true);beep();show(true);
@@ -417,7 +418,7 @@ function show(enter){
  $('play').style.setProperty('--c',sc.c);
  document.querySelector('meta[name=theme-color]').setAttribute('content',sc.c);
  $('psec').textContent=sc.n;
- $('prog').firstChild.style.width=(P.i/P.steps.length*100)+'%';
+ $('prog').firstChild.style.width=(P.cum[P.i]/P.tot*100)+'%';
  $('orb').innerHTML=fig(s.fig,'#fff');
  $('tag').textContent=s.tag||'';
  $('name').textContent=s.name;
