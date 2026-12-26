@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Daily Ashtanga</title>
+<meta name="claude:search" content="A phone-first practice app for the Ashtanga yoga Primary Series. Pick a short or full practice and it guides you pose by pose with Sanskrit and English names, simple line drawings and a breathing timer that counts inhales and exhales. A daily streak with a calendar of practice days, kept on the device. Bold saffron, rose, teal, violet and blue colour fields, one pose per screen.">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ashtanga">
+<meta name="theme-color" content="#ff7a1a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14112b);--ink:light-dark(#1d1747,#f4f1ff);--soft:light-dark(#5b5683,#b9b3dc);--line:light-dark(#e6e3f2,#2c2752);--card:light-dark(#f6f4fd,#1d1940);--sun:#ff7a1a;--indigo:#1d1747;--teal:#13b5a5;--warn:#ffb020;--red:#e5383b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;margin:0;line-height:1.05}
+.wrap{max-width:640px;margin:0 auto;padding:0 18px}
+/* hero */
+#hero{background:var(--sun);color:var(--indigo);padding:calc(env(safe-area-inset-top) + 18px) 0 26px}
+#hero .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#hero .top h1{font-size:22px;font-weight:800}
+#hero .top small{font-size:14px;font-weight:600;opacity:.8}
+.streak{display:flex;align-items:center;gap:18px;margin-top:20px}
+.ring{width:132px;height:132px;flex:none;position:relative}
+.ring svg{width:100%;height:100%}
+.ring b{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font:800 46px/1 Outfit,sans-serif}
+.ring b span{display:block;font:600 13px/1.2 Inter,sans-serif;margin-top:4px}
+.streak .msg h2{font-size:26px;font-weight:800}
+.streak .msg p{margin:6px 0 0;font-weight:600;font-size:15px}
+#nudge{margin-top:18px;border-radius:18px;padding:14px 16px;font-weight:600;font-size:16px;line-height:1.35;display:none}
+#nudge.l1{display:block;background:var(--indigo);color:#fff}
+#nudge.l2{display:block;background:var(--red);color:#fff}
+#nudge.l3{display:block;background:#7a0010;color:#fff;font-size:19px}
+#nudge.l3{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.02)}}
+.days{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px;margin-top:20px}
+.days i{aspect-ratio:1;border-radius:50%;background:#ffffff59;display:grid;place-content:center;font:600 10px Inter,sans-serif;font-style:normal}
+.days i.on{background:var(--indigo);color:#fff}
+.days i.today{outline:2px solid var(--indigo);outline-offset:1px}
+/* start */
+.go{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:-18px}
+.go button{border-radius:22px;padding:18px 16px;text-align:left;color:#fff;min-height:112px;box-shadow:0 8px 24px #1d174733}
+.go button b{display:block;font:800 24px/1.1 Outfit,sans-serif}
+.go button span{display:block;font-size:14px;opacity:.92;margin-top:6px}
+#goShort{background:var(--teal)}
+#goFull{background:var(--indigo)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.pill{border-radius:24px;min-height:44px;padding:0 18px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:15px}
+.pill[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#tick.done{background:var(--teal);color:#fff;border-color:var(--teal)}
+section{margin-top:30px}
+section>h2{font-size:24px;font-weight:700}
+section>p{color:var(--soft);margin:4px 0 0;font-size:15px}
+/* sequence list */
+.secs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:14px -18px 0;padding:0 18px 4px}
+.secs::-webkit-scrollbar{display:none}
+.secs button{flex:none;height:40px;border-radius:20px;padding:0 16px;font-weight:600;font-size:14px;color:#fff;opacity:.55}
+.secs button[aria-pressed=true]{opacity:1}
+ol.list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+ol.list li button{width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:10px 12px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+ol.list .ic{width:52px;height:52px;flex:none;border-radius:14px;display:grid;place-content:center}
+ol.list .ic svg{width:44px;height:44px}
+ol.list .t{flex:1}
+ol.list .t b{display:block;font:700 16px/1.2 Outfit,sans-serif}
+ol.list .t span{font-size:14px;color:var(--soft)}
+ol.list .n{font:700 14px Outfit,sans-serif;color:var(--soft);white-space:nowrap}
+.set{display:grid;gap:10px;margin-top:12px}
+.set .row{margin-top:0}
+.set label{font-weight:600;font-size:15px}
+footer{color:var(--soft);font-size:13px;margin:34px 0 calc(env(safe-area-inset-bottom) + 30px);line-height:1.5}
+/* player */
+#play{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;color:#fff;background:var(--c,#ff7a1a);transition:background .5s;padding:calc(env(safe-area-inset-top) + 10px) 18px calc(env(safe-area-inset-bottom) + 16px)}
+#play.on{display:flex}
+#play .bar{display:flex;align-items:center;gap:10px}
+#play .bar .sec{flex:1;font:700 15px Outfit,sans-serif;opacity:.9}
+#play .x{width:44px;height:44px;border-radius:22px;background:#0003;font-size:22px;line-height:1}
+#prog{height:6px;border-radius:3px;background:#ffffff40;margin-top:10px;overflow:hidden}
+#prog i{display:block;height:100%;width:0;background:#fff;transition:width .3s}
+#stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;min-height:0}
+#orb{width:min(62vw,300px,38vh);aspect-ratio:1;border-radius:50%;background:#ffffff26;display:grid;place-content:center;transform:scale(.9);transition-property:transform;transition-timing-function:ease-in-out}
+#orb.in{transform:scale(1.06)}
+#orb svg{width:min(48vw,230px,29vh);height:min(48vw,230px,29vh)}
+#tag{font:600 14px Inter,sans-serif;opacity:.85;margin-top:12px;min-height:21px}
+#name{font:800 clamp(28px,8vw,42px)/1.05 Outfit,sans-serif;max-width:600px}
+#en{font-size:17px;opacity:.92;max-width:520px}
+#cue{font:800 clamp(34px,10vw,52px)/1 Outfit,sans-serif;margin-top:14px}
+#count{font:600 16px Inter,sans-serif;opacity:.9;min-height:24px}
+#next{font-size:14px;opacity:.8;text-align:center;min-height:21px;margin-bottom:12px}
+.ctl{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:12px}
+.ctl button{height:64px;border-radius:20px;background:#0000002e;font:700 17px Outfit,sans-serif}
+.ctl #pp{background:#fff;color:var(--c,#1d1747)}
+#doneView{display:none;flex:1;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px}
+#doneView h2{font-size:44px;font-weight:800}
+#doneView p{font-size:18px;margin:0}
+#doneView button{margin-top:16px;height:56px;padding:0 30px;border-radius:28px;background:#fff;color:var(--indigo);font:700 18px Outfit,sans-serif}
+@media(prefers-reduced-motion:reduce){#orb,#nudge.l3{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header id="hero">
+ <div class="wrap">
+  <div class="top"><h1>Daily Ashtanga</h1><small id="today"></small></div>
+  <div class="streak">
+   <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="#ffffff66" stroke-width="10"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="#1d1747" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 400" transform="rotate(-90 60 60)"/></svg><b id="num">0<span>day streak</span></b></div>
+   <div class="msg"><h2 id="state">Not yet today</h2><p id="best"></p></div>
+  </div>
+  <div id="nudge" role="status"></div>
+  <div class="days" id="days" aria-label="Last 14 days"></div>
+ </div>
+</header>
+
+<main class="wrap">
+ <div class="go">
+  <button id="goShort"><b>Short</b><span id="tShort">About 25 min</span></button>
+  <button id="goFull"><b>Full</b><span id="tFull">About 90 min</span></button>
+ </div>
+ <div class="row"><button class="pill" id="tick">Tick today</button></div>
+
+ <section>
+  <h2>Primary Series</h2>
+  <p>Tap a pose to start the guide from there.</p>
+  <div class="secs" id="secs"></div>
+  <ol class="list" id="list"></ol>
+ </section>
+
+ <section>
+  <h2>Settings</h2>
+  <div class="set">
+   <label>Breath speed (one inhale and exhale)</label>
+   <div class="row" id="pace"></div>
+   <label>Sound at each new pose</label>
+   <div class="row" id="snd"></div>
+  </div>
+ </section>
+
+ <footer>Short practice: 5 Sun A, 3 Sun B, the standing poses, then the closing lotus poses and rest. Full practice: the whole Primary Series (Yoga Chikitsa). Breath counts follow common Ashtanga teaching and vary a little between teachers; go at your own pace and skip anything that doesn't feel right. Learn new poses with a qualified teacher. Your streak is saved on this phone only.</footer>
+</main>
+
+<div id="play" role="dialog" aria-label="Guided practice">
+ <div class="bar"><span class="sec" id="psec"></span><button class="x" id="close" aria-label="Close">×</button></div>
+ <div id="prog"><i></i></div>
+ <div id="stage">
+  <div id="orb"></div>
+  <div id="tag"></div>
+  <div id="name"></div>
+  <div id="en"></div>
+  <div id="cue"></div>
+  <div id="count"></div>
+ </div>
+ <div id="doneView"><svg width="90" height="90" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="20" fill="#fff"/><g stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M50 8v12M50 80v12M8 50h12M80 50h12M20 20l9 9M71 71l9 9M80 20l-9 9M29 71l-9 9"/></g></svg><h2 id="dTitle">Done</h2><p id="dText"></p><button id="dClose">Back home</button></div>
+ <div id="next"></div>
+ <div class="ctl" id="ctl"><button id="prev">Back</button><button id="pp">Pause</button><button id="skip">Next</button></div>
+</div>
+
+<script>
+{
+/* ---------- line drawings (side view, facing right) ---------- */
+const F={
+stand:{H:[50,14],N:[50,23],P:[50,49],K:[50,70],Fo:[50,92],E:[51,36],W:[51,50]},
+armsup:{H:[50,14],N:[50,23],P:[50,49],K:[50,70],Fo:[50,92],E:[48,9],W:[46,-5]},
+fold:{H:[58,83],N:[56,73],P:[47,49],K:[48,70],Fo:[49,92],E:[59,84],W:[60,92]},
+half:{H:[78,40],N:[70,44],P:[46,50],K:[47,71],Fo:[48,92],E:[69,58],W:[64,70]},
+plank:{H:[85,77],N:[77,80],P:[53,83],K:[37,86],Fo:[20,90],E:[66,82],W:[70,92]},
+updog:{H:[77,57],N:[70,66],P:[50,87],K:[34,89],Fo:[18,90],E:[71,79],W:[72,92]},
+down:{H:[66,81],N:[60,72],P:[42,52],K:[32,72],Fo:[22,92],E:[68,82],W:[76,92]},
+chair:{H:[56,31],N:[53,40],P:[42,64],K:[60,74],Fo:[50,92],E:[57,26],W:[61,12]},
+warA:{H:[50,27],N:[50,36],P:[50,62],K:[70,70],Fo:[72,92],K2:[38,76],F2:[24,92],E:[50,22],W:[50,8]},
+warB:{H:[51,27],N:[50,36],P:[50,62],K:[70,70],Fo:[72,92],K2:[38,76],F2:[24,92],E:[64,37],W:[78,37],E2:[36,37],W2:[22,37]},
+tri:{H:[74,32],N:[68,38],P:[50,56],K:[63,74],Fo:[76,92],K2:[37,74],F2:[24,92],E:[70,52],W:[72,66],E2:[65,24],W2:[62,10]},
+side:{H:[75,45],N:[68,50],P:[46,64],K:[66,66],Fo:[68,92],K2:[32,78],F2:[18,92],E:[66,71],W:[64,92],E2:[80,42],W2:[92,34]},
+wide:{H:[50,85],N:[50,76],P:[50,50],K:[62,71],Fo:[74,92],K2:[38,71],F2:[26,92],E:[56,84],W:[60,92],E2:[44,84],W2:[40,92]},
+pyr:{H:[80,75],N:[76,66],P:[56,52],K:[62,72],Fo:[68,92],K2:[46,72],F2:[36,92],E:[66,58],W:[62,52]},
+uhp:{H:[46,15],N:[46,24],P:[46,50],K:[46,71],Fo:[46,92],K2:[66,50],F2:[86,50],E:[64,36],W:[84,48],E2:[38,36],W2:[44,48]},
+abp:{H:[60,83],N:[58,74],P:[48,50],K:[48,71],Fo:[48,92],K2:[58,66],F2:[47,53],E:[60,84],W:[61,92],E2:[42,62],W2:[50,58]},
+seat:{H:[36,53],N:[36,62],P:[36,88],K:[58,88],Fo:[80,88],E:[38,76],W:[38,88]},
+sfold:{H:[67,76],N:[58,78],P:[34,88],K:[56,88],Fo:[78,88],E:[68,82],W:[80,84]},
+janu:{H:[67,76],N:[58,78],P:[34,88],K:[56,88],Fo:[78,88],K2:[46,90],F2:[36,92],E:[68,82],W:[80,84]},
+mariA:{H:[67,76],N:[58,78],P:[34,88],K:[56,88],Fo:[78,88],K2:[50,66],F2:[42,88],E:[50,84],W:[40,80]},
+mariC:{H:[38,53],N:[36,62],P:[36,88],K:[58,88],Fo:[80,88],K2:[50,66],F2:[46,88],E:[46,72],W:[38,84]},
+rev:{H:[20,62],N:[28,66],P:[52,74],K:[70,82],Fo:[88,90],E:[27,79],W:[27,92]},
+boat:{H:[26,56],N:[32,64],P:[46,84],K:[60,70],Fo:[74,55],E:[44,66],W:[58,66]},
+crow:{H:[70,70],N:[60,70],P:[40,62],K:[56,72],Fo:[34,70],E:[59,81],W:[58,92]},
+turtle:{H:[64,89],N:[55,88],P:[30,88],K:[52,86],Fo:[76,86],E:[50,91],W:[42,92]},
+embryo:{H:[44,52],N:[40,62],P:[46,86],K:[60,64],Fo:[50,70],K2:[58,68],F2:[48,74],E:[52,66],W:[50,56]},
+bound:{H:[50,51],N:[50,60],P:[50,86],K:[70,82],Fo:[52,90],K2:[30,82],F2:[48,90],E:[46,74],W:[50,88],E2:[54,74],W2:[50,88]},
+wsit:{H:[50,64],N:[50,72],P:[50,88],K:[72,88],Fo:[94,86],K2:[28,88],F2:[6,86],E:[66,80],W:[84,86],E2:[34,80],W2:[16,86]},
+wup:{H:[50,51],N:[50,60],P:[50,86],K:[64,68],Fo:[78,50],K2:[36,68],F2:[22,50],E:[64,54],W:[78,50],E2:[36,54],W2:[22,50]},
+vboat:{H:[30,52],N:[34,62],P:[48,86],K:[56,66],Fo:[64,46],E:[48,52],W:[62,46]},
+plow:{H:[50,90],N:[42,86],P:[46,62],K:[28,75],Fo:[10,88],E:[56,90],W:[70,90]},
+ears:{H:[50,90],N:[42,86],P:[46,62],K:[36,84],Fo:[20,88],E:[56,90],W:[70,90]},
+sstand:{H:[52,90],N:[42,86],P:[42,62],K:[42,40],Fo:[42,18],E:[52,80],W:[46,66]},
+uplotus:{H:[52,90],N:[42,86],P:[42,62],K:[54,48],Fo:[40,44],K2:[30,48],F2:[44,44],E:[52,80],W:[46,66]},
+pinda:{H:[52,90],N:[42,86],P:[46,66],K:[58,78],Fo:[50,70],E:[52,80],W:[60,76]},
+fish:{H:[28,86],N:[36,76],P:[60,88],K:[80,86],Fo:[66,84],E:[48,84],W:[64,86]},
+fishup:{H:[28,86],N:[36,76],P:[60,88],K:[74,76],Fo:[88,64],E:[46,66],W:[58,56]},
+head:{H:[50,88],N:[50,79],P:[50,53],K:[50,31],Fo:[50,9],E:[40,84],W:[46,92],E2:[60,84],W2:[54,92]},
+child:{H:[68,88],N:[60,84],P:[36,84],K:[56,92],Fo:[36,92],E:[76,90],W:[88,92]},
+lotus:{H:[40,53],N:[40,62],P:[40,88],K:[60,86],Fo:[46,84],K2:[58,88],F2:[44,88],E:[46,76],W:[56,84]},
+lfold:{H:[70,82],N:[62,78],P:[40,88],K:[60,86],Fo:[46,84],K2:[58,88],F2:[44,88],E:[50,72],W:[40,80]},
+lift:{H:[40,43],N:[40,52],P:[40,76],K:[60,74],Fo:[46,72],K2:[58,76],F2:[44,76],E:[39,72],W:[38,92]},
+bridge:{H:[24,88],N:[30,80],P:[56,70],K:[72,80],Fo:[84,92],E:[38,74],W:[44,76]},
+wheel:{H:[22,76],N:[28,68],P:[54,54],K:[70,66],Fo:[76,92],E:[24,80],W:[22,92]},
+lie:{H:[16,86],N:[26,88],P:[50,88],K:[72,88],Fo:[92,88],E:[38,91],W:[50,91]},
+lieleg:{H:[18,86],N:[28,88],P:[54,88],K:[54,66],Fo:[54,44],K2:[76,88],F2:[96,88],E:[42,66],W:[54,46]}
+};
+const L=(a,b)=>`M${a[0]} ${a[1]}L${b[0]} ${b[1]}`;
+function fig(k,col){
+ const f=F[k]||F.stand,c=col||'currentColor';
+ const near=[L(f.N,f.P),L(f.P,f.K),L(f.K,f.Fo),L(f.N,f.E),L(f.E,f.W)].join('');
+ let far='';
+ if(f.K2)far+=L(f.P,f.K2)+L(f.K2,f.F2);
+ if(f.E2)far+=L(f.N,f.E2)+L(f.E2,f.W2);
+ return `<svg viewBox="-4 -14 108 112" aria-hidden="true"><path d="M0 93H100" stroke="${c}" stroke-opacity=".3" stroke-width="2.5" stroke-linecap="round"/>${far?`<path d="${far}" fill="none" stroke="${c}" stroke-opacity=".6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`:''}<path d="${near}" fill="none" stroke="${c}" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${f.H[0]}" cy="${f.H[1]}" r="7" fill="${c}"/></svg>`;
+}
+
+/* ---------- the sequence ---------- */
+const SEC={
+ sunA:{n:'Sun salutation A',c:'#f26a0f'},
+ sunB:{n:'Sun salutation B',c:'#e83f6f'},
+ stand:{n:'Standing',c:'#0f9e90'},
+ seat:{n:'Seated',c:'#7c4ddb'},
+ fin:{n:'Finishing',c:'#2f6fe0'}
+};
+const CNT=['Ekam','Dve','Trini','Catvari','Panca','Sat','Sapta','Astau','Nava','Dasa','Ekadasa','Dvadasa','Trayodasa','Caturdasa','Pancadasa','Sodasa','Saptadasa'];
+const UP=['Arms up','Inhale, reach up and look up','armsup'],FOLD=['Uttanasana','Exhale, fold forward','fold'],LOOK=['Ardha Uttanasana','Inhale, look up, long spine','half'],
+ CHAT=['Chaturanga Dandasana','Exhale, step or jump back and lower','plank'],UD=['Urdhva Mukha Svanasana','Inhale, upward dog','updog'],DD=['Adho Mukha Svanasana','Exhale, downward dog','down'],
+ SAM=['Samasthitih','Exhale, stand tall, hands by your sides','stand'],CH=['Utkatasana','Inhale, bend the knees, arms up','chair'],
+ WR=['Virabhadrasana A','Inhale, right foot forward, arms up','warA'],WL=['Virabhadrasana A','Inhale, left foot forward, arms up','warA'];
+const sunA=[UP,FOLD,LOOK,CHAT,UD,[DD[0],'Exhale into downward dog, stay 5 breaths','down',11],[LOOK[0],'Inhale, step or jump forward, look up','half'],FOLD,[UP[0],'Inhale, come all the way up','armsup']];
+const sunB=[CH,FOLD,LOOK,CHAT,UD,DD,WR,CHAT,UD,DD,WL,CHAT,UD,[DD[0],'Exhale into downward dog, stay 5 breaths','down',11],[LOOK[0],'Inhale, step or jump forward, look up','half'],FOLD,CH];
+// holds: [section, sanskrit, english, breaths, figure, sides(1|2), note, inShort]
+const H=[
+ ['stand','Padangusthasana','Big toe pose',5,'fold',1,'',1],
+ ['stand','Padahastasana','Hands under feet',5,'fold',1,'',1],
+ ['stand','Utthita Trikonasana','Triangle',5,'tri',2,'',1],
+ ['stand','Parivrtta Trikonasana','Revolved triangle',5,'tri',2,'',1],
+ ['stand','Utthita Parsvakonasana','Side angle',5,'side',2,'',1],
+ ['stand','Parivrtta Parsvakonasana','Revolved side angle',5,'side',2,'',1],
+ ['stand','Prasarita Padottanasana A','Wide-leg fold, hands on floor',5,'wide',1,'',1],
+ ['stand','Prasarita Padottanasana B','Wide-leg fold, hands on hips',5,'wide',1,'',1],
+ ['stand','Prasarita Padottanasana C','Wide-leg fold, hands clasped behind',5,'wide',1,'',1],
+ ['stand','Prasarita Padottanasana D','Wide-leg fold, holding big toes',5,'wide',1,'',1],
+ ['stand','Parsvottanasana','Intense side stretch, hands in prayer behind',5,'pyr',2,'',1],
+ ['stand','Utthita Hasta Padangusthasana','Hand to big toe: forward, to the side, then hold',15,'uhp',2,'5 breaths forward, 5 to the side, 5 holding the leg up'],
+ ['stand','Ardha Baddha Padmottanasana','Half bound lotus forward fold',5,'abp',2,''],
+ ['stand','Utkatasana','Chair pose',5,'chair',1,''],
+ ['stand','Virabhadrasana A','Warrior A',5,'warA',2,''],
+ ['stand','Virabhadrasana B','Warrior B',5,'warB',2,''],
+ ['seat','Dandasana','Staff pose',5,'seat',1,''],
+ ['seat','Paschimottanasana A','Seated forward fold, holding big toes',5,'sfold',1,''],
+ ['seat','Paschimottanasana B','Seated forward fold, holding sides of feet',5,'sfold',1,''],
+ ['seat','Paschimottanasana C','Seated forward fold, holding wrist past feet',5,'sfold',1,'Vinyasa (jump back and through) after this pose'],
+ ['seat','Purvottanasana','Upward plank',5,'rev',1,''],
+ ['seat','Ardha Baddha Padma Paschimottanasana','Half bound lotus seated fold',5,'janu',2,''],
+ ['seat','Tiryang Mukha Eka Pada Paschimottanasana','One leg folded back, seated fold',5,'janu',2,''],
+ ['seat','Janu Sirsasana A','Head to knee',5,'janu',2,''],
+ ['seat','Janu Sirsasana B','Head to knee, sitting on the heel',5,'janu',2,''],
+ ['seat','Janu Sirsasana C','Head to knee, toes turned under',5,'janu',2,''],
+ ['seat','Marichyasana A','Sage pose A, bound forward fold',5,'mariA',2,''],
+ ['seat','Marichyasana B','Sage pose B, half lotus, bound fold',5,'mariA',2,''],
+ ['seat','Marichyasana C','Sage pose C, twist',5,'mariC',2,''],
+ ['seat','Marichyasana D','Sage pose D, half lotus twist',5,'mariC',2,''],
+ ['seat','Navasana','Boat pose, 5 rounds',25,'boat',1,'5 breaths, lift up, then repeat for 5 rounds'],
+ ['seat','Bhujapidasana','Shoulder pressure pose',5,'crow',1,'Exit through Bakasana (crow)'],
+ ['seat','Kurmasana','Tortoise',5,'turtle',1,''],
+ ['seat','Supta Kurmasana','Sleeping tortoise',5,'turtle',1,''],
+ ['seat','Garbha Pindasana','Embryo in the womb',5,'embryo',1,'Then roll round in a circle, 9 rolls'],
+ ['seat','Kukkutasana','Rooster',5,'lift',1,''],
+ ['seat','Baddha Konasana A','Bound angle, chest forward',5,'bound',1,''],
+ ['seat','Baddha Konasana B','Bound angle, rounded fold',5,'bound',1,''],
+ ['seat','Upavistha Konasana A','Seated wide angle fold',5,'wsit',1,''],
+ ['seat','Upavistha Konasana B','Seated wide angle, balancing',5,'wup',1,''],
+ ['seat','Supta Konasana','Reclining angle',5,'plow',1,'Roll up and land with control'],
+ ['seat','Supta Padangusthasana','Reclining hand to big toe',10,'lieleg',2,'5 breaths leg up, 5 breaths leg to the side'],
+ ['seat','Ubhaya Padangusthasana','Both big toes balance',5,'vboat',1,''],
+ ['seat','Urdhva Mukha Paschimottanasana','Upward facing forward fold',5,'vboat',1,''],
+ ['seat','Setu Bandhasana','Bridge',5,'bridge',1,''],
+ ['fin','Urdhva Dhanurasana','Wheel, 3 times',15,'wheel',1,'5 breaths, rest, then repeat for 3 rounds'],
+ ['fin','Paschimottanasana','Seated forward fold',10,'sfold',1,''],
+ ['fin','Salamba Sarvangasana','Shoulder stand',10,'sstand',1,'Often held 10 to 25 breaths'],
+ ['fin','Halasana','Plough',8,'plow',1,''],
+ ['fin','Karnapidasana','Ear pressure pose',8,'ears',1,''],
+ ['fin','Urdhva Padmasana','Upward lotus',8,'uplotus',1,''],
+ ['fin','Pindasana','Embryo',8,'pinda',1,''],
+ ['fin','Matsyasana','Fish',8,'fish',1,''],
+ ['fin','Uttana Padasana','Extended leg pose',8,'fishup',1,''],
+ ['fin','Sirsasana','Headstand',10,'head',1,'Often held 10 to 25 breaths, then legs halfway down'],
+ ['fin','Balasana','Child, rest after headstand',5,'child',1,''],
+ ['fin','Baddha Padmasana & Yoga Mudra','Bound lotus, fold forward',10,'lfold',1,'',1],
+ ['fin','Padmasana','Lotus, sit tall',10,'lotus',1,'',1],
+ ['fin','Utplutih','Lift up in lotus',10,'lift',1,'',1],
+ ['fin','Savasana','Rest on your back',0,'lie',1,'',1]
+];
+
+/* ---------- build a practice into steps ---------- */
+// step: {sec,name,en,ph,start,fig,tag,note,hold,secs}
+function sun(list,sec,round,rounds){
+ const out=list.map((m,i)=>({sec,name:m[0],en:m[1],fig:m[2],ph:m[3]||1,start:m[1].startsWith('Inhale')?'in':'ex',tag:`Round ${round} of ${rounds} · ${CNT[i]}`}));
+ out.push({sec,name:SAM[0],en:SAM[1],fig:SAM[2],ph:1,start:'ex',tag:`Round ${round} of ${rounds}`});
+ return out;
+}
+function build(mode,restMin){
+ const s=[],na=5,nb=mode==='short'?3:5;
+ for(let r=1;r<=na;r++)s.push(...sun(sunA,'sunA',r,na));
+ for(let r=1;r<=nb;r++)s.push(...sun(sunB,'sunB',r,nb));
+ H.forEach((h,i)=>{
+  if(mode==='short'&&!h[7])return;
+  const sides=h[5]===2?['Right side','Left side']:[''];
+  sides.forEach(sd=>{
+   if(h[0]==='fin'&&h[1]==='Savasana')s.push({sec:'fin',name:h[1],en:h[2],fig:h[4],secs:restMin*60,hold:1,pose:i,tag:'Rest'});
+   else s.push({sec:h[0],name:h[1],en:h[2],fig:h[4],ph:h[3]*2,start:'in',hold:1,pose:i,tag:sd,note:h[6]});
+  });
+ });
+ return s;
+}
+
+/* ---------- storage ---------- */
+const KEY='ashtanga.v1';
+let st={days:[],pace:6,sound:true,best:0};
+try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const ds=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const dayAdd=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const $=id=>document.getElementById(id);
+
+function streak(){
+ const set=new Set(st.days),t=new Date();
+ let d=set.has(ds(t))?t:dayAdd(t,-1),n=0;
+ while(set.has(ds(d))){n++;d=dayAdd(d,-1)}
+ return n;
+}
+function missed(){
+ if(!st.days.length)return -1;
+ const last=st.days.slice().sort().pop(),[y,m,dd]=last.split('-').map(Number);
+ const a=new Date(y,m-1,dd),t=new Date();t.setHours(0,0,0,0);
+ return Math.round((t-a)/864e5)-1; // full days missed before today
+}
+function renderHome(){
+ const t=new Date(),todayDone=st.days.includes(ds(t)),n=streak();
+ st.best=Math.max(st.best||0,n);
+ $('today').textContent=t.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
+ $('num').firstChild.nodeValue=n;
+ $('arc').setAttribute('stroke-dasharray',`${Math.min(n,30)/30*326.7} 400`);
+ $('state').textContent=todayDone?'Done today':'Not yet today';
+ $('best').textContent=st.best?`Best streak: ${st.best} days`:'Start your first day';
+ const m=missed(),nd=$('nudge');nd.className='';
+ if(!todayDone&&m>=0){
+  if(m===0){const h=t.getHours();if(h>=17){nd.className='l1';nd.textContent='The day is getting on. Roll out the mat: the short practice is enough.'}}
+  else if(m===1){nd.className='l2';nd.textContent='You missed yesterday. Do the short practice now and keep the streak alive tomorrow.'}
+  else{nd.className='l3';nd.textContent=`${m} days off the mat. Start now. Even 5 sun salutations count.`}
+ }
+ const tk=$('tick');tk.textContent=todayDone?'Ticked for today':'Tick today';tk.classList.toggle('done',todayDone);
+ let h='';
+ for(let i=13;i>=0;i--){const d=dayAdd(t,-i),k=ds(d);h+=`<i class="${st.days.includes(k)?'on':''}${i===0?' today':''}" title="${k}">${d.getDate()}</i>`}
+ $('days').innerHTML=h;
+ const est=mode=>{const b=build(mode,mode==='short'?3:5);let s=0;b.forEach(x=>{s+=x.secs?x.secs:x.ph*st.pace/2;if(x.hold)s+=st.pace});return Math.round(s/60/5)*5};
+ $('tShort').textContent=`About ${est('short')} min`;
+ $('tFull').textContent=`About ${est('full')} min`;
+ save();
+}
+$('tick').addEventListener('click',()=>{const k=ds(new Date());if(st.days.includes(k))st.days=st.days.filter(x=>x!==k);else st.days.push(k);renderHome()});
+
+/* ---------- pose list ---------- */
+let curSec='stand';
+function renderList(){
+ const cols=Object.entries(SEC);
+ $('secs').innerHTML=cols.map(([k,v])=>`<button data-s="${k}" style="background:${v.c}" aria-pressed="${k===curSec}">${v.n}</button>`).join('');
+ let rows='';
+ if(curSec==='sunA'||curSec==='sunB'){
+  const l=curSec==='sunA'?sunA:sunB;
+  rows=l.map((m,i)=>`<li><button data-sun="${curSec}"><span class="ic" style="background:${SEC[curSec].c}">${fig(m[2],'#fff')}</span><span class="t"><b>${m[0]}</b><span>${m[1]}</span></span><span class="n">${CNT[i]}</span></button></li>`).join('');
+ }else{
+  rows=H.map((h,i)=>h[0]!==curSec?'':`<li><button data-p="${i}"><span class="ic" style="background:${SEC[h[0]].c}">${fig(h[4],'#fff')}</span><span class="t"><b>${h[1]}</b><span>${h[2]}</span></span><span class="n">${h[3]?h[3]+' br'+(h[5]===2?' ×2':''):'rest'}</span></button></li>`).join('');
+ }
+ $('list').innerHTML=rows;
+}
+$('secs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;curSec=b.dataset.s;renderList()});
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ const steps=build('full',5);let at=0;
+ if(b.dataset.p)at=steps.findIndex(x=>x.pose===+b.dataset.p);
+ else if(b.dataset.sun==='sunB')at=steps.findIndex(x=>x.sec==='sunB');
+ start(steps,Math.max(0,at),'full');
+});
+
+/* ---------- settings ---------- */
+function renderSet(){
+ $('pace').innerHTML=[[5,'Quick · 5 s'],[6,'Steady · 6 s'],[8,'Slow · 8 s']].map(([v,l])=>`<button class="pill" data-v="${v}" aria-pressed="${st.pace===v}">${l}</button>`).join('');
+ $('snd').innerHTML=[[true,'On'],[false,'Off']].map(([v,l])=>`<button class="pill" data-v="${v}" aria-pressed="${st.sound===v}">${l}</button>`).join('');
+}
+$('pace').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.pace=+b.dataset.v;renderSet();renderHome()});
+$('snd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.sound=b.dataset.v==='true';renderSet();save()});
+
+/* ---------- player ---------- */
+let P=null,ac=null,lock=null;
+function beep(){if(!st.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=528;g.gain.setValueAtTime(0.0001,ac.currentTime);g.gain.exponentialRampToValueAtTime(0.25,ac.currentTime+0.03);g.gain.exponentialRampToValueAtTime(0.0001,ac.currentTime+0.6);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+0.65)}catch(e){}try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}}
+async function wake(on){try{if(on&&navigator.wakeLock)lock=await navigator.wakeLock.request('screen');else if(!on&&lock){lock.release();lock=null}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(P&&document.visibilityState==='visible')wake(true)});
+
+function start(steps,at,mode){
+ P={steps,i:at,ph:-1,run:true,timer:0,mode,t0:Date.now()};
+ $('play').classList.add('on');$('stage').style.display='';$('ctl').style.display='';$('next').style.display='';$('doneView').style.display='none';
+ document.body.style.overflow='hidden';
+ wake(true);beep();show(true);
+}
+function phaseMs(){return st.pace*1000/2}
+function show(enter){
+ const s=P.steps[P.i],sc=SEC[s.sec];
+ $('play').style.setProperty('--c',sc.c);
+ document.querySelector('meta[name=theme-color]').setAttribute('content',sc.c);
+ $('psec').textContent=sc.n;
+ $('prog').firstChild.style.width=(P.i/P.steps.length*100)+'%';
+ $('orb').innerHTML=fig(s.fig,'#fff');
+ $('tag').textContent=s.tag||'';
+ $('name').textContent=s.name;
+ $('en').textContent=s.note?`${s.en}. ${s.note}.`:s.en;
+ const nx=P.steps[P.i+1];$('next').textContent=nx?`Next: ${nx.name}${nx.tag&&nx.hold?' · '+nx.tag:''}`:'Last pose';
+ clearTimeout(P.timer);
+ if(enter){P.ph=s.hold&&!s.secs?-1:0;}
+ tick();
+}
+function tick(){
+ if(!P)return;
+ const s=P.steps[P.i],orb=$('orb');
+ if(s.secs){ // timed rest
+  const left=s.secs-Math.max(0,P.ph);
+  $('cue').textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;
+  $('count').textContent='Breathe normally, eyes closed';
+  orb.style.transitionDuration='4s';orb.classList.toggle('in',Math.floor(P.ph/4)%2===0);
+  if(!P.run)return;
+  if(left<=0)return advance();
+  P.timer=setTimeout(()=>{P.ph++;tick()},1000);return;
+ }
+ if(P.ph<0){ // get into the pose
+  $('cue').textContent='Move into the pose';$('count').textContent='';
+  orb.style.transitionDuration=(st.pace)+'s';orb.classList.remove('in');
+  if(!P.run)return;
+  P.timer=setTimeout(()=>{P.ph=0;tick()},st.pace*1000);return;
+ }
+ if(P.ph>=s.ph)return advance();
+ const isIn=(P.ph%2===0)===(s.start==='in');
+ $('cue').textContent=isIn?'Inhale':'Exhale';
+ orb.style.transitionDuration=(phaseMs()/1000)+'s';orb.classList.toggle('in',isIn);
+ if(s.ph>2){const off=s.start==='ex'?1:0,b=Math.max(1,Math.ceil((P.ph-off+1)/2)),tot=Math.floor(s.ph/2);$('count').textContent=P.ph<off?'Into the pose':`Breath ${b} of ${tot}`}
+ else $('count').textContent='';
+ if(!P.run)return;
+ P.timer=setTimeout(()=>{P.ph++;tick()},phaseMs());
+}
+function advance(){
+ if(P.i>=P.steps.length-1)return finish();
+ P.i++;beep();show(true);
+}
+function finish(){
+ clearTimeout(P.timer);
+ const k=ds(new Date());if(!st.days.includes(k))st.days.push(k);
+ renderHome();
+ const n=streak(),mins=Math.max(1,Math.round((Date.now()-P.t0)/60000));
+ $('stage').style.display='none';$('ctl').style.display='none';$('next').style.display='none';$('doneView').style.display='flex';
+ $('prog').firstChild.style.width='100%';
+ $('dTitle').textContent=n>1?`Day ${n}`:'Day 1';
+ $('dText').textContent=`${P.mode==='short'?'Short':'Full'} practice done in ${mins} min. Today is ticked.`;
+ beep();P.run=false;wake(false);
+}
+function close(){
+ if(P)clearTimeout(P.timer);P=null;wake(false);
+ $('play').classList.remove('on');document.body.style.overflow='';
+ document.querySelector('meta[name=theme-color]').setAttribute('content','#ff7a1a');
+ renderHome();
+}
+$('pp').addEventListener('click',()=>{if(!P)return;P.run=!P.run;$('pp').textContent=P.run?'Pause':'Play';clearTimeout(P.timer);if(P.run){wake(true);tick()}});
+$('skip').addEventListener('click',()=>{if(!P)return;if(P.i>=P.steps.length-1)return finish();P.i++;show(true)});
+$('prev').addEventListener('click',()=>{if(!P)return;if(P.i>0)P.i--;show(true)});
+$('close').addEventListener('click',close);
+$('dClose').addEventListener('click',close);
+document.addEventListener('keydown',e=>{if(!P)return;if(e.key==='ArrowRight')$('skip').click();if(e.key==='ArrowLeft')$('prev').click();if(e.key===' '){e.preventDefault();$('pp').click()}if(e.key==='Escape')close()});
+$('goShort').addEventListener('click',()=>start(build('short',3),0,'short'));
+$('goFull').addEventListener('click',()=>start(build('full',5),0,'full'));
+
+renderHome();renderList();renderSet();
+setInterval(renderHome,60000);
+}
+</script>
+</body>
+</html>
