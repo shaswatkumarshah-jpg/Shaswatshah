@@ -102,13 +102,63 @@ footer{color:var(--soft);font-size:13px;margin:34px 0 calc(env(safe-area-inset-b
 #doneView h2{font-size:44px;font-weight:800}
 #doneView p{font-size:18px;margin:0}
 #doneView button{margin-top:16px;height:56px;padding:0 30px;border-radius:28px;background:#fff;color:var(--indigo);font:700 18px Outfit,sans-serif}
-@media(prefers-reduced-motion:reduce){#orb,#nudge.l3{transition:none!important;animation:none!important}}
+/* stories row */
+.stories{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;margin:16px -18px 0;padding:4px 18px 2px}
+.stories::-webkit-scrollbar{display:none}
+.st{flex:none;width:72px;text-align:center;font:600 12px/1.2 Inter,sans-serif;color:var(--indigo)}
+.st .rg{width:72px;height:72px;border-radius:50%;padding:3px;background:conic-gradient(#1d1747,#e83f6f,#fff,#7c4ddb,#1d1747)}
+.st.seen .rg{background:#ffffff80}
+.st .rg span{display:grid;place-content:center;width:100%;height:100%;border-radius:50%;border:3px solid var(--sun)}
+.st .rg svg{width:46px;height:46px}
+.st b{display:block;margin-top:5px;font-weight:700}
+.st.today:not(.seen) .rg{animation:glow 1.2s ease-in-out infinite}
+@keyframes glow{50%{transform:scale(1.07)}}
+/* story viewer */
+#sv{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;color:#fff;background:var(--c,#f26a0f);transition:background .4s;padding:calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 16px);user-select:none;-webkit-user-select:none}
+#sv.on{display:flex}
+#segs{display:flex;gap:3px}
+#segs i{flex:1;height:3px;border-radius:2px;background:#ffffff55;overflow:hidden}
+#segs i b{display:block;height:100%;width:0;background:#fff}
+#segs i.done b{width:100%}
+#sv .hd{display:flex;align-items:center;gap:10px;margin-top:10px}
+#sv .hd .av{width:36px;height:36px;border-radius:50%;background:#ffffff33;display:grid;place-content:center}
+#sv .hd .av svg{width:28px;height:28px}
+#sv .hd b{flex:1;font:700 15px Outfit,sans-serif}
+#sv .hd button{width:44px;height:44px;border-radius:22px;background:#0003;font-size:22px}
+#svBody{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:8px;min-height:0}
+#svFig svg{width:min(58vw,250px,30vh);height:min(58vw,250px,30vh)}
+#svBig{font:800 clamp(30px,9vw,46px)/1.05 Outfit,sans-serif;max-width:600px}
+#svEn{font-size:17px;opacity:.92}
+#svBr{font:700 14px Inter,sans-serif;background:#0003;border-radius:14px;padding:4px 12px}
+.fy{background:#fff;color:#1d1747;border-radius:22px;padding:14px 18px;text-align:left;width:min(100%,460px);margin-top:10px}
+.fy h3{font:800 20px Outfit,sans-serif;color:var(--c,#f26a0f)}
+.fy p{margin:6px 0 0;font-weight:600;font-size:17px;line-height:1.3;display:flex;gap:10px;align-items:flex-start}
+.fy p::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--c,#f26a0f);margin-top:7px}
+#svGo{height:56px;border-radius:28px;background:#fff;color:var(--c,#1d1747);font:800 18px Outfit,sans-serif;position:relative;z-index:2}
+#svTapL,#svTapR{position:absolute;top:90px;bottom:100px;z-index:1}
+#svTapL{left:0;width:30%}#svTapR{right:0;width:70%}
+/* feed posts */
+.feed{display:grid;gap:18px;margin-top:14px}
+.post{border:1px solid var(--line);border-radius:22px;overflow:hidden;background:var(--card)}
+.post .ph{display:flex;align-items:center;gap:10px;padding:10px 14px;font:700 14px Outfit,sans-serif}
+.post .ph i{width:28px;height:28px;border-radius:50%;flex:none}
+.post .pic{aspect-ratio:4/3;display:grid;place-content:center;position:relative}
+.post .pic svg{width:min(56vw,240px);height:min(56vw,240px)}
+.post .pic em{position:absolute;right:12px;top:12px;background:#0003;color:#fff;border-radius:12px;padding:3px 10px;font:700 13px Inter,sans-serif;font-style:normal}
+.post .cap{padding:12px 16px 16px}
+.post .cap h3{font-size:22px;font-weight:800}
+.post .cap .en{color:var(--soft);font-size:15px;margin-top:2px}
+.post .cap .fl{margin-top:10px;font-weight:800;font:800 15px Outfit,sans-serif}
+.post .cap ul{margin:4px 0 0;padding-left:20px;font-weight:600;font-size:16px;line-height:1.4}
+.post .cap button{margin-top:12px;height:46px;border-radius:23px;padding:0 20px;color:#fff;font:700 15px Outfit,sans-serif}
+@media(prefers-reduced-motion:reduce){#orb,#nudge.l3,.st .rg{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <header id="hero">
  <div class="wrap">
   <div class="top"><h1>Daily Ashtanga</h1><small id="today"></small></div>
+  <div class="stories" id="stories" aria-label="Stories"></div>
   <div class="streak">
    <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="#ffffff66" stroke-width="10"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="#1d1747" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 400" transform="rotate(-90 60 60)"/></svg><b id="num">0<span>day streak</span></b></div>
    <div class="msg"><h2 id="state">Not yet today</h2><p id="best"></p></div>
@@ -126,10 +176,10 @@ footer{color:var(--soft);font-size:13px;margin:34px 0 calc(env(safe-area-inset-b
  <div class="row"><button class="pill" id="tick">Tick today</button></div>
 
  <section>
-  <h2>Primary Series</h2>
-  <p>Tap a pose to start the guide from there.</p>
+  <h2>Pose feed</h2>
+  <p>Every pose of the Primary Series and its faayda.</p>
   <div class="secs" id="secs"></div>
-  <ol class="list" id="list"></ol>
+  <div class="feed" id="list"></div>
  </section>
 
  <section>
@@ -142,8 +192,16 @@ footer{color:var(--soft);font-size:13px;margin:34px 0 calc(env(safe-area-inset-b
   </div>
  </section>
 
- <footer>Short practice: 5 Sun A, 3 Sun B, the standing poses, then the closing lotus poses and rest. Full practice: the whole Primary Series (Yoga Chikitsa). Breath counts follow common Ashtanga teaching and vary a little between teachers; go at your own pace and skip anything that doesn't feel right. Learn new poses with a qualified teacher. Your streak is saved on this phone only.</footer>
+ <footer>Short practice: 5 Sun A, 3 Sun B, the standing poses, then the closing lotus poses and rest. Full practice: the whole Primary Series (Yoga Chikitsa). Breath counts follow common Ashtanga teaching and vary a little between teachers; go at your own pace and skip anything that doesn't feel right. Faayda lists what each pose works on, as commonly taught; it isn't medical advice. Learn new poses with a qualified teacher. Your streak is saved on this phone only.</footer>
 </main>
+
+<div id="sv" role="dialog" aria-label="Story">
+ <div id="segs"></div>
+ <div class="hd"><span class="av" id="svAv"></span><b id="svSec"></b><button id="svX" aria-label="Close">×</button></div>
+ <div id="svTapL"></div><div id="svTapR"></div>
+ <div id="svBody"><div id="svFig"></div><div id="svBig"></div><div id="svEn"></div><div id="svBr"></div><div class="fy" id="svFy"></div></div>
+ <button id="svGo">Start from this pose</button>
+</div>
 
 <div id="play" role="dialog" aria-label="Guided practice">
  <div class="bar"><span class="sec" id="psec"></span><button class="x" id="close" aria-label="Close">×</button></div>
@@ -369,27 +427,163 @@ function renderHome(){
 }
 $('tick').addEventListener('click',()=>{const k=ds(new Date());if(st.days.includes(k))st.days=st.days.filter(x=>x!==k);else st.days.push(k);renderHome()});
 
-/* ---------- pose list ---------- */
+/* ---------- faayda: what each pose works on ---------- */
+const BEN={
+ sunA:['Warms up the whole body','Links each movement to one breath','Wakes up arms, legs and back'],
+ sunB:['Builds heat fast','Strong legs from the chair and warrior','Arm and core strength from every chaturanga'],
+ 'Padangusthasana':['Lengthens hamstrings and calves','Releases the lower back'],
+ 'Padahastasana':['Deeper stretch for the backs of the legs','Stretches the wrists'],
+ 'Utthita Trikonasana':['Stretches hips, hamstrings and side body','Opens the chest'],
+ 'Parivrtta Trikonasana':['Twists and lengthens the spine','Builds balance'],
+ 'Utthita Parsvakonasana':['Strengthens thighs and knees','Long stretch along the side body'],
+ 'Parivrtta Parsvakonasana':['Deep twist for the upper back','Strong legs and steady balance'],
+ 'Prasarita Padottanasana A':['Stretches the inner legs','Lets the spine hang long'],
+ 'Prasarita Padottanasana B':['Hamstring and inner leg stretch','Steady, strong legs'],
+ 'Prasarita Padottanasana C':['Opens shoulders and chest','Stretches the legs'],
+ 'Prasarita Padottanasana D':['Deepest wide-leg fold','Lengthens the whole back'],
+ 'Parsvottanasana':['Opens shoulders and wrists','Stretches one hamstring at a time'],
+ 'Utthita Hasta Padangusthasana':['Builds balance and focus','Strengthens the standing leg'],
+ 'Ardha Baddha Padmottanasana':['Opens the hip','Balance plus a deep fold'],
+ 'Utkatasana':['Strengthens thighs and ankles','Builds heat fast'],
+ 'Virabhadrasana A':['Strong legs, open hip fronts','Lifts and opens the chest'],
+ 'Virabhadrasana B':['Leg strength and stamina','Opens the hips'],
+ 'Dandasana':['Teaches a tall, active spine','Wakes up legs and core'],
+ 'Paschimottanasana A':['Long stretch for the whole back body','Quiet, inward focus'],
+ 'Paschimottanasana B':['Long stretch for the whole back body','Quiet, inward focus'],
+ 'Paschimottanasana C':['Long stretch for the whole back body','Quiet, inward focus'],
+ 'Purvottanasana':['Opens chest and shoulders','Strengthens arms, back and legs'],
+ 'Ardha Baddha Padma Paschimottanasana':['Opens the hip toward lotus','Folds over one straight leg'],
+ 'Tiryang Mukha Eka Pada Paschimottanasana':['Stretches the front of the folded leg','Folds over the straight leg'],
+ 'Janu Sirsasana A':['Stretches hamstring and groin','Gentle forward fold'],
+ 'Janu Sirsasana B':['Opens hip and groin','Works balance on the heel'],
+ 'Janu Sirsasana C':['Stretches foot and ankle','Opens the hip'],
+ 'Marichyasana A':['Bind opens the shoulders','Deep hamstring stretch'],
+ 'Marichyasana B':['Opens the hips','Builds a deep bind'],
+ 'Marichyasana C':['Strong spinal twist','Opens chest and shoulders'],
+ 'Marichyasana D':['Deepest twist of the series','Opens hips and shoulders'],
+ 'Navasana':['Builds core strength','Strong hip flexors and back'],
+ 'Bhujapidasana':['Arm and wrist strength','Core and balance'],
+ 'Kurmasana':['Deep hip and hamstring opening','Turns attention inward'],
+ 'Supta Kurmasana':['Deepest forward fold','Opens shoulders and hips'],
+ 'Garbha Pindasana':['Hip opening in lotus','Core control as you roll'],
+ 'Kukkutasana':['Arm strength','Balance and focus'],
+ 'Baddha Konasana A':['Opens hips and inner thighs','Lengthens the spine'],
+ 'Baddha Konasana B':['Opens hips and inner thighs','Rounds and releases the back'],
+ 'Upavistha Konasana A':['Stretches inner legs and hamstrings','Long back'],
+ 'Upavistha Konasana B':['Balance and core strength','Leg stretch'],
+ 'Supta Konasana':['Stretches back and legs','Core control on the roll up'],
+ 'Supta Padangusthasana':['Hamstring stretch lying down','Hip opening to the side'],
+ 'Ubhaya Padangusthasana':['Core and balance','Hamstring stretch'],
+ 'Urdhva Mukha Paschimottanasana':['Core strength','Deep fold while balancing'],
+ 'Setu Bandhasana':['Strengthens back and legs','Opens the front of the body'],
+ 'Urdhva Dhanurasana':['Opens chest and shoulders','Strong arms and legs, energising'],
+ 'Paschimottanasana':['Settles the body after backbends','Long back stretch'],
+ 'Salamba Sarvangasana':['Upside-down shape after backbends','Strong shoulders and core'],
+ 'Halasana':['Stretches the whole back and neck','Slows the breath'],
+ 'Karnapidasana':['Deep stretch for the back','Draws attention inward'],
+ 'Urdhva Padmasana':['Balance and control upside down','Hip opening'],
+ 'Pindasana':['Curls the whole spine','Hip opening'],
+ 'Matsyasana':['Opens chest and throat','Counter-stretch to shoulder stand'],
+ 'Uttana Padasana':['Strong core and neck','Opens the chest'],
+ 'Sirsasana':['Shoulder and core strength','Balance and focus'],
+ 'Balasana':['Rest for neck and back','Lets the breath settle'],
+ 'Baddha Padmasana & Yoga Mudra':['Opens shoulders and hips','Turns attention inward'],
+ 'Padmasana':['Steady seated posture','Time to settle the breath'],
+ 'Utplutih':['Strong arms and core','Last burst of heat before rest'],
+ 'Savasana':['Lets the body take in the practice','Full rest']
+};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// a "card" = one pose for stories and feed
+const sunCard=k=>({sec:k,name:SEC[k].n,sa:k==='sunA'?'Surya Namaskara A':'Surya Namaskara B',en:k==='sunA'?'9 movements, 5 rounds':'17 movements, 5 rounds',fig:k==='sunA'?'down':'warA',ben:BEN[k],br:k==='sunA'?'1 breath per move':'1 breath per move',sun:k});
+const poseCard=i=>{const h=H[i];return{sec:h[0],name:h[1],en:h[2],fig:h[4],ben:BEN[h[1]]||[],br:h[3]?`${h[3]} breaths${h[5]===2?' each side':''}`:'3 to 5 min rest',pose:i}};
+const cardsFor=sec=>sec==='sunA'||sec==='sunB'?[sunCard(sec)]:H.map((h,i)=>h[0]===sec?poseCard(i):null).filter(Boolean);
+function dayNum(){const t=new Date();return Math.floor(new Date(t.getFullYear(),t.getMonth(),t.getDate())/864e5)}
+function poseOfDay(){const list=H.map((h,i)=>i).filter(i=>H[i][1]!=='Savasana'&&H[i][1]!=='Balasana');return poseCard(list[dayNum()%list.length])}
+
+/* ---------- pose feed ---------- */
 let curSec='stand';
+function startAt(card){
+ const steps=build('full',5);let at=0;
+ if(card.pose!=null)at=steps.findIndex(x=>x.pose===card.pose);
+ else if(card.sun==='sunB')at=steps.findIndex(x=>x.sec==='sunB');
+ start(steps,Math.max(0,at),'full');
+}
 function renderList(){
- const cols=Object.entries(SEC);
- $('secs').innerHTML=cols.map(([k,v])=>`<button data-s="${k}" style="background:${v.c}" aria-pressed="${k===curSec}">${v.n}</button>`).join('');
- let rows='';
- if(curSec==='sunA'||curSec==='sunB'){
-  const l=curSec==='sunA'?sunA:sunB;
-  rows=l.map((m,i)=>`<li><button data-sun="${curSec}"><span class="ic" style="background:${SEC[curSec].c}">${fig(m[2],'#fff')}</span><span class="t"><b>${m[0]}</b><span>${m[1]}</span></span><span class="n">${CNT[i]}</span></button></li>`).join('');
- }else{
-  rows=H.map((h,i)=>h[0]!==curSec?'':`<li><button data-p="${i}"><span class="ic" style="background:${SEC[h[0]].c}">${fig(h[4],'#fff')}</span><span class="t"><b>${h[1]}</b><span>${h[2]}</span></span><span class="n">${h[3]?h[3]+' br'+(h[5]===2?' ×2':''):'rest'}</span></button></li>`).join('');
- }
- $('list').innerHTML=rows;
+ $('secs').innerHTML=Object.entries(SEC).map(([k,v])=>`<button data-s="${k}" style="background:${v.c}" aria-pressed="${k===curSec}">${v.n}</button>`).join('');
+ const cs=cardsFor(curSec),col=SEC[curSec].c;
+ $('list').innerHTML=cs.map((c,j)=>`<article class="post"><div class="ph"><i style="background:${col}"></i>${esc(SEC[c.sec].n)}</div><div class="pic" style="background:${col}">${fig(c.fig,'#fff')}<em>${esc(c.br)}</em></div><div class="cap"><h3>${esc(c.sa||c.name)}</h3><div class="en">${esc(c.en)}</div><div class="fl" style="color:${col}">Faayda</div><ul>${c.ben.map(b=>`<li>${esc(b)}</li>`).join('')}</ul><button data-j="${j}" style="background:${col}">Start from here</button></div></article>`).join('');
 }
 $('secs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;curSec=b.dataset.s;renderList()});
-$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- const steps=build('full',5);let at=0;
- if(b.dataset.p)at=steps.findIndex(x=>x.pose===+b.dataset.p);
- else if(b.dataset.sun==='sunB')at=steps.findIndex(x=>x.sec==='sunB');
- start(steps,Math.max(0,at),'full');
-});
+$('list').addEventListener('click',e=>{const b=e.target.closest('button[data-j]');if(!b)return;startAt(cardsFor(curSec)[+b.dataset.j])});
+
+/* ---------- stories ---------- */
+const STORIES=[['today','Today'],['sunA','Sun A'],['sunB','Sun B'],['stand','Standing'],['seat','Seated'],['fin','Finishing']];
+const seenToday=()=>{const k=ds(new Date());if(!st.seen||st.seen.d!==k)st.seen={d:k,s:[]};return st.seen.s};
+function renderStories(){
+ const seen=seenToday(),done=st.days.includes(ds(new Date()));
+ $('stories').innerHTML=STORIES.map(([k,l])=>{
+  const c=k==='today'?poseOfDay():cardsFor(k)[0],bg=SEC[c.sec].c,isSeen=seen.includes(k)||(k==='today'&&done&&seen.includes(k));
+  return `<button class="st${k==='today'?' today':''}${isSeen?' seen':''}" data-k="${k}"><span class="rg"><span style="background:${bg}">${fig(c.fig,'#fff')}</span></span><b>${l}</b></button>`}).join('');
+}
+$('stories').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;openStory(b.dataset.k)});
+
+let S=null;
+function storyCards(k){
+ if(k!=='today')return cardsFor(k);
+ const n=streak(),done=st.days.includes(ds(new Date())),m=missed();
+ const head={sec:'sunA',today:1,name:done?`Day ${n} done`:(m>=1?`${m} ${m===1?'day':'days'} off the mat`:(n?`Day ${n+1} is waiting`:'Day 1 starts now')),en:done?'Well done. See you on the mat tomorrow.':'25 minutes. Short practice. Go.',fig:done?'lotus':'armsup',ben:done?['Streak safe for today','Come back tomorrow to keep it going']:['Unroll the mat now','5 Sun A, 3 Sun B, standing, rest'],br:done?'Ticked':'Not done yet'};
+ const p=poseOfDay();p.name='Pose of the day: '+p.name;
+ return [head,p];
+}
+function openStory(k){
+ const cards=storyCards(k);
+ const g=(window._sg=(window._sg||0)+1);
+ S={k,cards,i:0,t:0,paused:false,dur:6500,last:performance.now(),g};
+ $('segs').innerHTML=cards.map(()=>'<i><b></b></i>').join('');
+ $('sv').classList.add('on');document.body.style.overflow='hidden';
+ const seen=seenToday();if(!seen.includes(k))seen.push(k);save();renderStories();
+ showStory();requestAnimationFrame(t=>loop(t,g));
+}
+function showStory(){
+ const c=S.cards[S.i],col=SEC[c.sec].c;
+ $('sv').style.setProperty('--c',col);
+ document.querySelector('meta[name=theme-color]').setAttribute('content',col);
+ [...$('segs').children].forEach((el,j)=>{el.classList.toggle('done',j<S.i);el.firstChild.style.width=j<S.i?'100%':'0'});
+ $('svAv').innerHTML=fig(c.fig,'#fff');
+ $('svSec').textContent=c.today?'Today':SEC[c.sec].n;
+ $('svFig').innerHTML=fig(c.fig,'#fff');
+ $('svBig').textContent=c.sa||c.name;
+ $('svEn').textContent=c.en;
+ $('svBr').textContent=c.br;
+ $('svFy').innerHTML=`<h3>${c.today?'Right now':'Faayda'}</h3>`+c.ben.map(b=>`<p>${esc(b)}</p>`).join('');
+ $('svGo').textContent=c.today?(st.days.includes(ds(new Date()))?'Practise again':'Start short practice'):'Start from this pose';
+ S.t=0;
+}
+function loop(now,g){
+ if(!S||S.g!==g)return;
+ const dt=now-S.last;S.last=now;
+ if(!S.paused){S.t+=dt;const seg=$('segs').children[S.i];if(seg)seg.firstChild.style.width=Math.min(100,S.t/S.dur*100)+'%';if(S.t>=S.dur){if(!storyStep(1))return}}
+ requestAnimationFrame(t=>loop(t,g));
+}
+function storyStep(d){
+ const n=S.i+d;
+ if(n<0){S.t=0;return true}
+ if(n>=S.cards.length){
+  const order=STORIES.map(x=>x[0]),nx=order[order.indexOf(S.k)+1];
+  closeStory();if(nx)openStory(nx);return false;
+ }
+ S.i=n;showStory();return true;
+}
+function closeStory(){S=null;$('sv').classList.remove('on');document.body.style.overflow='';document.querySelector('meta[name=theme-color]').setAttribute('content','#ff7a1a')}
+$('svX').addEventListener('click',closeStory);
+$('svTapL').addEventListener('click',()=>S&&storyStep(-1));
+$('svTapR').addEventListener('click',()=>S&&storyStep(1));
+for(const el of [$('svTapL'),$('svTapR')]){
+ el.addEventListener('pointerdown',()=>{if(S)S.paused=true});
+ for(const ev of ['pointerup','pointerleave','pointercancel'])el.addEventListener(ev,()=>{if(S)S.paused=false});
+}
+$('svGo').addEventListener('click',()=>{if(!S)return;const c=S.cards[S.i];closeStory();if(c.today)start(build('short',3),0,'short');else startAt(c)});
+document.addEventListener('keydown',e=>{if(!S)return;if(e.key==='ArrowRight')storyStep(1);if(e.key==='ArrowLeft')storyStep(-1);if(e.key==='Escape')closeStory()});
 
 /* ---------- settings ---------- */
 function renderSet(){
@@ -470,7 +664,7 @@ function finish(){
  $('dText').textContent=`${P.mode==='short'?'Short':'Full'} practice done in ${mins} min. Today is ticked.`;
  beep();P.run=false;wake(false);
 }
-function close(){
+function close(){renderStories();
  if(P)clearTimeout(P.timer);P=null;wake(false);
  $('play').classList.remove('on');document.body.style.overflow='';
  document.querySelector('meta[name=theme-color]').setAttribute('content','#ff7a1a');
@@ -485,8 +679,9 @@ document.addEventListener('keydown',e=>{if(!P)return;if(e.key==='ArrowRight')$('
 $('goShort').addEventListener('click',()=>start(build('short',3),0,'short'));
 $('goFull').addEventListener('click',()=>start(build('full',5),0,'full'));
 
-renderHome();renderList();renderSet();
-setInterval(renderHome,60000);
+renderHome();renderList();renderSet();renderStories();
+setInterval(()=>{renderHome();if(!S)renderStories()},60000);
+{const k=ds(new Date());if(!st.days.includes(k)&&st.auto!==k){st.auto=k;save();setTimeout(()=>openStory('today'),500)}}
 }
 </script>
 </body>
