@@ -200,7 +200,7 @@ footer{color:var(--soft);font-size:13px;margin:34px 0 calc(env(safe-area-inset-b
  <div class="hd"><span class="av" id="svAv"></span><b id="svSec"></b><button id="svX" aria-label="Close">×</button></div>
  <div id="svTapL"></div><div id="svTapR"></div>
  <div id="svBody"><div id="svFig"></div><div id="svBig"></div><div id="svEn"></div><div id="svBr"></div><div class="fy" id="svFy"></div></div>
- <button id="svGo">Start from this pose</button>
+ <button id="svGo">Start from here</button>
 </div>
 
 <div id="play" role="dialog" aria-label="Guided practice">
@@ -556,7 +556,7 @@ function showStory(){
  $('svEn').textContent=c.en;
  $('svBr').textContent=c.br;
  $('svFy').innerHTML=`<h3>${c.today?'Right now':'Faayda'}</h3>`+c.ben.map(b=>`<p>${esc(b)}</p>`).join('');
- $('svGo').textContent=c.today?(st.days.includes(ds(new Date()))?'Practise again':'Start short practice'):'Start from this pose';
+ $('svGo').textContent=c.today?(st.days.includes(ds(new Date()))?'Practise again':'Start short practice'):'Start from here';
  S.t=0;
 }
 function loop(now,g){
