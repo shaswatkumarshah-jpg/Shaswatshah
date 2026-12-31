@@ -2,203 +2,244 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stoneking before and after</title>
-<meta name="claude:search" content="An interactive before-and-after viewer for solid natural stone pieces: basins, kitchen islands, doorways, tables and garden pieces. A buyer picks a piece, drags a slider across a 3D concept render to compare the room before and after, reads the stone, finish and size, and asks for a quote by email. Bold sandstone-red header, stone-coloured category chips, mobile first.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stoneking stone feed</title>
+<meta name="claude:search" content="An Instagram-style feed of natural stones from one collection: quartzite, marble, Kota, sandstone, limestone and basalt, plus solid stone pieces. Each post is a before-and-after slider over a 3D concept render; buyers like, save, watch stories by collection, browse an explore grid, and ask for a quote by email. The feed learns which stones each viewer likes and shows more of them.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#f6f2ec,#16130f);--ink:light-dark(#1d1915,#f3eee7);--panel:light-dark(#ffffff,#221e19);--line:light-dark(#e4dccf,#3a332b);
---red:#a8402a;--redd:#7d2c1c;--gold:#f2b33d;
---basins:#1f8a86;--islands:#d9962a;--doorways:#3d4fa8;--tables:#bf5530;--garden:#4f7a32;--room:#7a3e6e}
-:root{--mute:light-dark(#625a50,#b8aea0)}
+:root{color-scheme:light dark;--bg:light-dark(#faf7f2,#0f0d0b);--ink:light-dark(#1b1814,#f3eee7);--mute:light-dark(#6b6258,#a99f92);--panel:light-dark(#fff,#1a1714);--line:light-dark(#e8e0d4,#2e2822);
+--red:#b2432b;--gold:#f2b33d;--ring:linear-gradient(45deg,#f2b33d,#e0602f,#b2432b,#7a3e6e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Unbounded,Figtree,sans-serif;line-height:1.08;margin:0}
-a{color:inherit}
-.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
-header{background:var(--red);color:#fff8f0;padding:18px 0 22px;background-image:radial-gradient(circle at 85% 0,#c2563b 0,transparent 55%)}
-.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.top img{height:44px;width:auto;background:#fff;border-radius:10px;padding:4px 8px}
-.brand{font-weight:700;font-size:15px}.brand span{display:block;font-weight:400;opacity:.85;font-size:13px}
-header h1{font-size:clamp(30px,6vw,50px);margin:18px 0 8px;max-width:16ch}
-header p{margin:0;max-width:60ch;opacity:.92}
-main{padding:18px 0 0}
-.stagebox{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;align-items:start}
-@media(max-width:860px){.stagebox{grid-template-columns:minmax(0,1fr)}}
-.stage{position:relative;border-radius:18px;overflow:hidden;background:#000;touch-action:pan-y;user-select:none;-webkit-user-select:none;box-shadow:0 10px 30px #0003}
-.stage img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
-.stage .after{position:absolute;inset:0;clip-path:inset(0 0 0 var(--pos,50%))}
-.stage.anim .after{transition:clip-path .7s ease}.stage.anim .handle{transition:left .7s ease}
-.handle{position:absolute;top:0;bottom:0;left:var(--pos,50%);width:0;pointer-events:none}
-.handle::before{content:"";position:absolute;top:0;bottom:0;left:-1.5px;width:3px;background:#fff;box-shadow:0 0 8px #0006}
-.knob{position:absolute;top:50%;left:0;transform:translate(-50%,-50%);width:52px;height:52px;border-radius:50%;background:#fff;color:#1d1915;display:grid;place-items:center;font-weight:700;font-size:20px;box-shadow:0 4px 14px #0005}
-.tag{position:absolute;top:12px;padding:5px 11px;border-radius:99px;font-weight:700;font-size:13px;color:#fff;pointer-events:none}
-.tag.b{left:12px;background:#000a}.tag.a{right:12px;background:var(--c,#1f8a86)}
-.render{position:absolute;left:12px;bottom:12px;padding:4px 10px;border-radius:8px;background:#000b;color:#fff;font-size:13px;pointer-events:none}
-.stage input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
-.stage input:focus-visible+.handle .knob{outline:3px solid var(--gold);outline-offset:3px}
-.ctrl{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-button,.btn{font:600 15px Figtree,sans-serif;border-radius:12px;min-height:44px;padding:10px 16px;border:2px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
-button:focus-visible,.btn:focus-visible,.card:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.info{background:var(--panel);border-radius:18px;padding:20px;border-top:8px solid var(--c,#1f8a86)}
-.chip{display:inline-block;font-size:13px;font-weight:700;color:#fff;background:var(--c);padding:3px 10px;border-radius:99px}
-.info h2{font-size:clamp(22px,3.2vw,30px);margin:10px 0 6px}
-.info p.lede{margin:0 0 14px;color:var(--mute)}
-dl{margin:0;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px 12px;font-size:15px}
-dt{font-weight:700;color:var(--c)}dd{margin:0}
-.drawing{margin:14px 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--c) 14%,transparent);font-weight:700}
-.quote{background:var(--gold);border-color:var(--gold);color:#1d1915;width:100%;justify-content:center;font-size:17px}
-.mail{font-size:13px;color:var(--mute);margin:8px 0 0;text-align:center}
-.small{font-size:13px;color:var(--mute)}
-.pick{margin:34px 0 0}
-.pick h2{font-size:clamp(24px,3.6vw,34px)}
-.filters{display:flex;gap:8px;overflow-x:auto;padding:14px 0 6px;scrollbar-width:none}
-.filters button{flex:none;border-radius:99px}
-.filters button[aria-pressed=true]{background:var(--c,#1d1915);border-color:var(--c,#1d1915);color:#fff}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;padding:8px 0 10px}
-.card{all:unset;box-sizing:border-box;cursor:pointer;background:var(--panel);border-radius:16px;overflow:hidden;border:3px solid transparent;display:flex;flex-direction:column}
-.card[aria-current=true]{border-color:var(--c)}
-.card .pic{position:relative;aspect-ratio:16/10;overflow:hidden}
-.card img{width:100%;height:100%;object-fit:cover;display:block}
-.card .pic span{position:absolute;inset:0;opacity:0;transition:opacity .4s}
-.card:hover .pic span{opacity:1}
-.card .t{padding:10px 12px 12px}.card b{display:block;font-size:16px;line-height:1.25}
-.card .chip{margin-bottom:6px}
-.steps{background:#2a2420;color:#f3eee7;margin-top:36px;padding:30px 0}
-.steps h2{font-size:clamp(24px,3.6vw,34px);margin-bottom:16px}
-.srow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-@media(max-width:760px){.srow{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.srow div{background:#3a322c;border-radius:14px;padding:14px;border-left:6px solid var(--k)}
-.srow b{display:block;font-size:16px;margin-bottom:4px}.srow p{margin:0;font-size:15px;color:#d9d0c3}
-footer{background:var(--red);color:#fff8f0;padding:24px 0 30px}
-footer .wrap{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center}
-footer a{font-weight:600}
-footer p{flex-basis:100%;margin:6px 0 0;font-size:13px;opacity:.9}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Unbounded,Figtree,sans-serif;line-height:1.08;margin:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:8px}
+.app{max-width:620px;margin:0 auto;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 14px 8px;display:flex;align-items:center;gap:10px}
+.bar img{height:34px;background:#fff;border-radius:8px;padding:2px 6px}
+.bar b{font-family:Unbounded,sans-serif;font-size:17px}.bar small{display:block;color:var(--mute);font-size:13px;font-family:Figtree}
+.bar .q{margin-left:auto;background:var(--gold);color:#1b1814;font-weight:700;border-radius:99px;padding:8px 14px;min-height:40px;text-decoration:none;font-size:14px}
+.hero{background:var(--red);color:#fff8f0;padding:18px 16px 16px;background-image:radial-gradient(circle at 90% 0,#d06a43,transparent 60%)}
+.hero h1{font-size:clamp(26px,7vw,40px)}.hero p{margin:8px 0 0;opacity:.92;max-width:52ch}
+.stories{display:flex;gap:14px;overflow-x:auto;padding:14px 14px 10px;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.story{flex:none;display:grid;justify-items:center;gap:5px;width:74px;font-size:13px;text-align:center}
+.story .rg{width:70px;height:70px;border-radius:50%;padding:3px;background:var(--ring)}
+.story.seen .rg{background:var(--line)}
+.story img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid var(--bg);display:block}
+.tabs{display:flex;position:sticky;top:calc(51px + env(safe-area-inset-top));z-index:15;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs button{flex:1;padding:12px 0;font-weight:700;color:var(--mute);border-bottom:3px solid transparent;min-height:46px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ink)}
+.post{border-bottom:1px solid var(--line);padding-bottom:12px}
+.ph{display:flex;align-items:center;gap:10px;padding:10px 14px}
+.av{width:36px;height:36px;border-radius:50%;padding:2px;background:var(--ring);flex:none}
+.av img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:2px solid var(--bg);display:block;background:#fff}
+.ph b{font-size:15px;display:block;line-height:1.2}.ph small{color:var(--mute);font-size:13px}
+.why{margin-left:auto;font-size:12px;font-weight:700;color:#fff;background:#7a3e6e;border-radius:99px;padding:3px 9px;white-space:nowrap}
+.media{position:relative;overflow:hidden;background:#222;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.media img.m{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.media .after{position:absolute;inset:0;clip-path:inset(0 0 0 var(--pos,50%))}
+.media.anim .after{transition:clip-path .9s cubic-bezier(.6,0,.3,1)}.media.anim .hd{transition:left .9s cubic-bezier(.6,0,.3,1)}
+.hd{position:absolute;top:0;bottom:0;left:var(--pos,50%);width:0;pointer-events:none}
+.hd::before{content:"";position:absolute;inset:0 auto 0 -1.5px;width:3px;background:#fff;box-shadow:0 0 8px #0007}
+.hd i{position:absolute;top:50%;left:0;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:#fff;color:#1b1814;display:grid;place-items:center;font-style:normal;font-weight:800;box-shadow:0 4px 14px #0006}
+.lb{position:absolute;top:10px;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:700;color:#fff;background:#000a;pointer-events:none}
+.lb.b{left:10px}.lb.a{right:10px;background:var(--red)}
+.cr{position:absolute;left:10px;bottom:10px;font-size:12px;color:#fff;background:#000a;border-radius:6px;padding:3px 8px;pointer-events:none}
+.real{position:absolute;right:10px;bottom:10px;display:flex;align-items:center;gap:6px;background:#000a;color:#fff;border-radius:10px;padding:4px 8px 4px 4px;font-size:12px;font-weight:700;pointer-events:none}
+.real img{width:34px;height:34px;border-radius:7px;object-fit:cover}
+.media input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:ew-resize}
+.heart{position:absolute;left:50%;top:50%;font-size:96px;line-height:1;transform:translate(-50%,-50%) scale(0);color:#fff;text-shadow:0 6px 20px #0007;pointer-events:none}
+.heart.go{animation:pop .9s ease forwards}
+@keyframes pop{30%{transform:translate(-50%,-50%) scale(1.15);opacity:1}60%{transform:translate(-50%,-50%) scale(1)}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
+.acts{display:flex;align-items:center;gap:6px;padding:6px 8px 0}
+.acts button{width:44px;height:44px;display:grid;place-items:center;border-radius:10px}
+.acts svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.9}
+.acts .on svg{fill:currentColor}.acts .lk.on{color:#e0303a}
+.acts .sv{margin-left:auto}
+.acts .qt{width:auto;height:auto;min-height:40px;padding:8px 14px;border-radius:99px;background:var(--gold);color:#1b1814;font-weight:700;font-size:14px;text-decoration:none;display:inline-flex;align-items:center}
+.cap{padding:4px 14px 0;font-size:15px}.cap b{font-weight:800}.cap .tags{color:#3d6fb0}
+.cap .facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cap .facts span{font-size:13px;background:color-mix(in srgb,var(--tc,#888) 18%,transparent);border-radius:99px;padding:3px 10px;font-weight:600}
+.more{display:flex;gap:10px;overflow-x:auto;padding:10px 14px 2px;scrollbar-width:none}
+.more p{flex-basis:100%;margin:0}
+.mini{flex:none;width:118px;text-align:left;font-size:13px;font-weight:600}
+.mini img{width:118px;height:148px;object-fit:cover;border-radius:10px;display:block;margin-bottom:4px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+.grid button{position:relative;aspect-ratio:4/5;overflow:hidden;background:#333}
+.grid img{width:100%;height:100%;object-fit:cover;display:block}
+.grid span{position:absolute;left:6px;bottom:6px;right:6px;color:#fff;font-size:12px;font-weight:700;text-shadow:0 1px 4px #000;text-align:left;line-height:1.2}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 14px;scrollbar-width:none}
+.chips button{flex:none;border:2px solid var(--line);border-radius:99px;padding:7px 14px;font-weight:700;font-size:14px;min-height:40px;display:inline-flex;align-items:center;gap:6px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block;border:1px solid #0003}
+.empty{padding:40px 20px;text-align:center;color:var(--mute)}
+.end{padding:26px 16px;text-align:center}.end b{display:block;font-size:18px}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+.nav div{display:flex;max-width:620px;width:100%}
+.nav button{flex:1;min-height:56px;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--mute);gap:2px;padding:6px 0}
+.nav button[aria-current=true]{color:var(--ink)}
+.nav svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9}
+.sv-wrap{position:fixed;inset:0;z-index:50;background:#000;display:none;color:#fff}
+.sv-wrap.open{display:block}
+.sv-wrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.sv-bars{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:4px;z-index:2}
+.sv-bars i{flex:1;height:3px;background:#fff5;border-radius:2px;overflow:hidden}
+.sv-bars i b{display:block;height:100%;width:0;background:#fff}
+.sv-top{position:absolute;top:calc(22px + env(safe-area-inset-top));left:12px;right:12px;display:flex;align-items:center;gap:10px;z-index:2;text-shadow:0 1px 4px #000}
+.sv-top .x{margin-left:auto;font-size:30px;width:44px;height:44px}
+.sv-cap{position:absolute;left:0;right:0;bottom:0;padding:18px 16px calc(22px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#000c);z-index:2}
+.sv-cap b{font-size:20px;display:block}.sv-cap small{opacity:.85}
+.sv-cap .row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.sv-cap .row a,.sv-cap .row button{background:#fff;color:#111;border-radius:99px;padding:9px 16px;font-weight:700;min-height:42px;text-decoration:none;font-size:14px}
+.sv-cap .row button.ghost{background:#fff3;color:#fff}
+.sv-tap{position:absolute;inset:0;display:flex;z-index:1}.sv-tap button{flex:1}
+.note{font-size:13px;color:var(--mute);padding:14px 16px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;z-index:60;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<header>
- <div class="wrap">
-  <div class="top"><img src="img/logo.png" alt="Stoneking Exports logo"><div class="brand">Stoneking Exports<span>Natural stone from India, since 1976</span></div></div>
-  <h1>See the stone change the room</h1>
-  <p>Pick a piece. Drag the line across the picture to see the same room before and after, in solid Indian stone.</p>
- </div>
-</header>
-<main class="wrap">
- <section class="stagebox" aria-label="Before and after viewer">
-  <div>
-   <div class="stage" id="stage">
-    <img id="imgB" alt="">
-    <img id="imgA" class="after" alt="">
-    <input id="range" type="range" min="0" max="100" value="50" aria-label="Move the line to compare before and after">
-    <div class="handle"><div class="knob" aria-hidden="true">⇆</div></div>
-    <span class="tag b">Before</span><span class="tag a">After</span>
-    <span class="render">3D concept render</span>
-   </div>
-   <div class="ctrl">
-    <button id="btnB" type="button">Show before</button>
-    <button id="btnA" type="button">Show after</button>
-    <button id="btnPlay" type="button">Play the change</button>
-   </div>
-  </div>
-  <aside class="info" id="info" aria-live="polite"></aside>
- </section>
-
- <section class="pick" aria-label="All pieces">
-  <h2>Pick a piece</h2>
-  <div class="filters" id="filters" role="toolbar" aria-label="Filter pieces"></div>
-  <div class="grid" id="grid"></div>
-  <p class="small">Every picture here is a 3D concept render made by Stoneking with photos of our own stones. They are not photos of finished pieces or real sites. Sizes are a guide; each piece is made to your approved drawing.</p>
- </section>
-</main>
-
-<section class="steps">
- <div class="wrap">
-  <h2>How a piece is made for you</h2>
-  <div class="srow">
-   <div style="--k:#1f8a86"><b>1. Send the drawing</b><p>Size, use and finish. A sketch or a reference picture is fine to start.</p></div>
-   <div style="--k:#d9962a"><b>2. Pick the stone</b><p>We suggest stones that suit kitchens, wet areas or outdoors.</p></div>
-   <div style="--k:#3d4fa8"><b>3. Approve a sample</b><p>You see the stone before production. Natural stone varies piece to piece.</p></div>
-   <div style="--k:#bf5530"><b>4. Crated and shipped</b><p>Export crating from India, with freight quoted early for heavy pieces.</p></div>
-  </div>
- </div>
-</section>
-
-<footer>
- <div class="wrap">
-  <b>Stoneking Exports Pvt Ltd, since 1976</b>
-  <a href="https://stoneking-site.netlify.app">stoneking-site.netlify.app</a>
-  <a href="https://www.instagram.com/stonekingexports/">Instagram: stonekingexports</a>
-  <a href="mailto:marble.majestyy@gmail.com">marble.majestyy@gmail.com</a>
-  <p>3D concept renders, not photos of finished work. Stone surfaces use Stoneking's own stone photos.</p>
- </div>
-</footer>
-
+<div class="app">
+ <div class="bar"><img src="img/logo.png" alt="Stoneking Exports logo"><div><b>stonekingexports</b><small>Natural stone from India, since 1976</small></div><a class="q" href="mailto:marble.majestyy@gmail.com?subject=Quote%20request%3A%20Stoneking%20stone">Get a quote</a></div>
+ <div class="hero"><h1>Slide to see the stone change the room</h1><p>Every stone in our collection, before and after. Like the ones you love and the feed shows you more of them.</p></div>
+ <div class="stories" id="stories" aria-label="Stories by collection"></div>
+ <div class="tabs" role="tablist"><button role="tab" id="t-feed" aria-selected="true">For you</button><button role="tab" id="t-explore" aria-selected="false">Explore</button><button role="tab" id="t-saved" aria-selected="false">Saved</button></div>
+ <main id="view"></main>
+ <p class="note">All room pictures are 3D concept renders made by Stoneking with photos of our own stones, not photos of finished sites. The small square on each post is the real stone photo. Natural stone varies, so we send a sample before production. Your likes and saves stay on this device only.</p>
+</div>
+<nav class="nav"><div>
+ <button id="n-feed" aria-current="true"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Feed</button>
+ <button id="n-explore"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Explore</button>
+ <button id="n-saved"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Saved</button>
+ <a id="n-quote" href="mailto:marble.majestyy@gmail.com?subject=Quote%20request%3A%20Stoneking%20stone" style="flex:1;min-height:56px;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--mute);text-decoration:none;padding:6px 0"><svg viewBox="0 0 24 24" style="width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9"><path d="M3 5h18v14H3z"/><path d="M3 6l9 7 9-7"/></svg>Quote</a>
+</div></nav>
+<div class="sv-wrap" id="sv" role="dialog" aria-label="Story">
+ <img id="svImg" alt="">
+ <div class="sv-bars" id="svBars"></div>
+ <div class="sv-top"><div class="av"><img src="img/logo.png" alt=""></div><b id="svTitle"></b><button class="x" id="svX" aria-label="Close story">×</button></div>
+ <div class="sv-tap"><button id="svPrev" aria-label="Previous"></button><button id="svNext" aria-label="Next"></button></div>
+ <div class="sv-cap"><b id="svName"></b><small>3D concept render. Hold "Show before" to see the room without stone.</small><div class="row"><button class="ghost" id="svBefore">Show before</button><a id="svQuote" href="#">Ask for a quote</a></div></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script src="data.js"></script>
 <script>
 {
-const CAT={room:['Whole room','var(--room)'],basins:['Basins','var(--basins)'],islands:['Islands','var(--islands)'],doorways:['Doorways','var(--doorways)'],tables:['Tables','var(--tables)'],garden:['Garden','var(--garden)']};
-const P=[
- {id:'kitchen',cat:'room',name:'A whole kitchen in stone',lede:'One plain kitchen, then the same room with a sandstone wall, a carved basin, a marble island and a marble doorway.',img:'kitchen',stone:'Beige sandstone wall and basin, beige marble island, white marble doorway, grey marble worktop',finish:'Honed throughout; textured sandstone wall',size:'Planned to your kitchen drawing',b:'Plain grey cabinets, thin polished top',a:'Stone used as the room itself'},
- {id:'kitchen-side',cat:'room',name:'The same kitchen, island side',lede:'A second view of the stone kitchen, from beside the island.',img:'kitchen-hero',stone:'Beige marble island, beige sandstone wall, grey marble worktop',finish:'Honed, rounded island edges',size:'Planned to your kitchen drawing',b:'Plain island with a thin polished top',a:'One stone island as the centre'},
- {id:'sandstone-basin',cat:'basins',name:'Carved sandstone basin',lede:'A basin carved from one block of beige sandstone, set on a honed marble worktop.',img:'basin-sand',stone:'Beige sandstone basin on grey marble',finish:'Honed bowl, natural textured outside',size:'About 600 to 1000 mm long (guide)',b:'Steel sink in a thin top',a:'Basin carved from one block'},
- {id:'trough-basin',cat:'basins',name:'White marble trough basin',lede:'A vanity in white marble, with a trough basin carved from one block and a marble splash wall.',img:'basin',stone:'White marble',finish:'Honed, smooth honed bowl',size:'About 600 to 1200 mm long (guide)',b:'Laminate counter, small ceramic bowl',a:'White marble counter and trough basin'},
- {id:'marble-island',cat:'islands',name:'Beige marble block island',lede:'A thick honed island with rounded edges, so it reads as one block of stone.',img:'island-beige',stone:'Beige marble',finish:'Honed, rounded (bullnose) edges',size:'About 1800 to 3000 mm long (guide)',b:'Painted island with a thin polished top',a:'One block of beige marble'},
- {id:'jaisalmer-island',cat:'islands',name:'Jaisalmer Yellow waterfall island',lede:'The top and both ends are mitred so the whole island reads as one warm stone.',img:'island',stone:'Jaisalmer Yellow',finish:'Honed, not polished; leathered on request',size:'About 1800 to 3000 mm long (guide)',b:'Painted island, thin laminate top',a:'Jaisalmer Yellow with waterfall ends'},
- {id:'marble-doorway',cat:'doorways',name:'White marble doorway',lede:'A white marble door surround next to a beige sandstone feature wall.',img:'door-white',stone:'White marble surround, beige sandstone wall',finish:'Honed marble, textured sandstone',size:'Openings about 900 to 1500 mm wide (guide)',b:'Plain painted opening and wall',a:'Marble surround and sandstone wall'},
- {id:'panda-doorway',cat:'doorways',name:'Panda White doorway and fluted wall',lede:'A Panda White marble door surround beside a fluted grey marble wall, flutes cut on CNC machines.',img:'doorway',stone:'Panda White and grey marble',finish:'Honed; flutes cut on CNC',size:'Openings about 900 to 1500 mm wide (guide)',b:'Plain painted opening',a:'Panda White surround and fluted wall'},
- {id:'block-dining',cat:'tables',name:'Black marble block dining table',lede:'A thick black marble top on one solid block base, in place of a table on four legs.',img:'table',stone:'Black marble',finish:'Honed top, softened edges',size:'About 1600 to 2400 mm long (guide)',b:'Wooden table on four legs',a:'Black marble top on a solid block'},
- {id:'block-coffee',cat:'tables',name:'Kota Grey and basalt block coffee table',lede:'Two solid blocks, one Kota Grey and one basalt, used as a low coffee table.',img:'coffee',stone:'Kota Grey and basalt',finish:'Honed top, natural textured sides',size:'About 900 to 1200 mm long (guide)',b:'Glass top on thin metal legs',a:'Two solid stone blocks'},
- {id:'basalt-bowl',cat:'garden',name:'Basalt water bowl courtyard',lede:'A basalt water bowl and planters on Kota Grey paving, against a red sandstone wall.',img:'garden',stone:'Basalt, red sandstone wall, Kota Grey paving',finish:'Natural textured; honed paving',size:'Bowl about 800 to 1200 mm across (guide)',b:'Concrete path and painted wall',a:'Basalt bowl, planters and stone wall'}
-];
-const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const stage=$('stage'),range=$('range');
-let cur=P[0],filter='all';
-function setPos(v,anim){stage.classList.toggle('anim',!!anim);stage.style.setProperty('--pos',v+'%');range.value=v}
-function show(p,scroll){
- cur=p;const c=CAT[p.cat][1];
- document.documentElement.style.setProperty('--c',c);stage.style.setProperty('--c',c);
- $('imgB').src='img/'+p.img+'-before.webp';$('imgB').alt='Before: '+p.b+' (3D concept render)';
- $('imgA').src='img/'+p.img+'-after.webp';$('imgA').alt='After: '+p.a+' (3D concept render)';
- stage.style.aspectRatio=['basin','island','doorway','table'].includes(p.img)?'1.4':'1.6';
- setPos(50);
- const subj=encodeURIComponent('Quote request: '+p.name);
- const body=encodeURIComponent('Hello Stoneking,\n\nI would like a quote for: '+p.name+'.\n\nSize:\nQuantity:\nStone and finish:\nDelivery city and country:\n\nThank you');
- $('info').style.setProperty('--c',c);
- $('info').innerHTML='<span class="chip" style="--c:'+c+'">'+esc(CAT[p.cat][0])+'</span><h2>'+esc(p.name)+'</h2><p class="lede">'+esc(p.lede)+'</p><dl><dt>Stone</dt><dd>'+esc(p.stone)+'</dd><dt>Finish</dt><dd>'+esc(p.finish)+'</dd><dt>Size</dt><dd>'+esc(p.size)+'</dd><dt>Before</dt><dd>'+esc(p.b)+'</dd><dt>After</dt><dd>'+esc(p.a)+'</dd></dl><div class="drawing">Made to your drawing</div><a class="btn quote" href="mailto:marble.majestyy@gmail.com?subject='+subj+'&body='+body+'">Ask for a quote</a><p class="mail">Or write to marble.majestyy@gmail.com with the piece name.</p>';
- document.querySelectorAll('.card').forEach(k=>k.setAttribute('aria-current',k.dataset.id===p.id));
- try{localStorage.setItem('sk-ba-piece',p.id)}catch(e){}
- if(scroll)stage.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+const D=window.STONES||[];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const TONE={Green:'#4f7a32',Blue:'#3d5fb0',Grey:'#8a8f96',Cream:'#e8dcc0',White:'#f4f2ee',Brown:'#7b5536',Yellow:'#e0a53a',Purple:'#7a4f8e',Taupe:'#9c8a78',Beige:'#d8c3a0',Black:'#222',Gold:'#c99a3a',Red:'#b2432b',Mixed:'#999'};
+const USE={kitchen:'Island, worktop and full-height splashback',living:'Floor and feature wall',patio:'Terrace paving and wall cladding',facade:'Entrance wall cladding',piece:'Solid stone piece'};
+const SIC={kitchen:'Kitchen',living:'Living room',patio:'Terrace',facade:'Entrance',piece:'Piece'};
+const COLL=['Quartzite','Marble','Kota','Sandstone','Limestone','Basalt','Pieces'];
+// ---------- memory (this device only)
+const KEY='sk-feed-v1';
+let M={likes:{},saves:{},aff:{},seen:{},stories:{}};
+try{Object.assign(M,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(M))}catch(e){}};
+const tagsOf=s=>['f:'+s.family,'t:'+s.tone,'u:'+s.scene];
+function signal(s,w){for(const t of tagsOf(s))M.aff[t]=(M.aff[t]||0)+w;save()}
+function score(s){let a=0;for(const t of tagsOf(s))a+=(M.aff[t]||0)*(t[0]==='f'?1.2:t[0]==='t'?1:0.6);return a-(M.seen[s.id]||0)*0.8+(M.likes[s.id]?-2:0)}
+function whyOf(s){let best=null,v=0;for(const t of tagsOf(s)){const x=M.aff[t]||0;if(x>v){v=x;best=t}}if(v<3)return'';const n=best.slice(2);return best[0]==='f'?'You like '+n:best[0]==='t'?'You like '+n.toLowerCase()+' tones':'You like '+SIC[n].toLowerCase()+'s'}
+function rank(){
+ const seed=Math.random;
+ const r=D.map(s=>({s,v:score(s)+seed()*2.2})).sort((a,b)=>b.v-a.v).map(x=>x.s);
+ // every 4th post: explore a family the viewer has seen least
+ const out=[],used=new Set();let i=0;
+ while(out.length<r.length){
+  if(out.length%4===3){const fam=COLL.map(f=>[f,M.aff['f:'+f]||0]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);const pick=r.find(s=>!used.has(s.id)&&fam.slice(0,3).includes(s.family));if(pick){out.push(pick);used.add(pick.id);continue}}
+  while(i<r.length&&used.has(r[i].id))i++;if(i>=r.length)break;out.push(r[i]);used.add(r[i].id)}
+ return out}
+// ---------- rendering a post
+const IC={h:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',s:'<path d="M6 3h12v18l-6-4-6 4z"/>',sh:'<path d="M4 12l16-8-6 16-3-6z"/>'};
+const svg=p=>'<svg viewBox="0 0 24 24">'+p+'</svg>';
+function mailto(s){return 'mailto:marble.majestyy@gmail.com?subject='+encodeURIComponent('Quote request: '+s.name)+'&body='+encodeURIComponent('Hello Stoneking,\n\nI would like a quote for '+s.name+'.\n\nUse: '+USE[s.scene]+'\nSize and quantity:\nFinish:\nDelivery city and country:\n\nThank you')}
+function postHTML(s,why){
+ const ar=s.ar||'4/5';
+ return '<article class="post" data-id="'+s.id+'"><div class="ph"><div class="av"><img src="img/logo.png" alt=""></div><div><b>stonekingexports</b><small>'+esc(s.family)+' · '+esc(SIC[s.scene])+' concept</small></div>'+(why?'<span class="why">'+esc(why)+'</span>':'')+'</div>'+
+ '<div class="media" style="aspect-ratio:'+ar+'"><img class="m" loading="lazy" src="'+s.b+'" alt="Before: the room without stone (3D concept render)"><img class="m after" loading="lazy" src="'+s.a+'" alt="After: '+esc(s.name)+' (3D concept render)"><input type="range" min="0" max="100" value="50" aria-label="Compare before and after for '+esc(s.name)+'"><div class="hd"><i>⇆</i></div><span class="lb b">Before</span><span class="lb a">After</span><span class="cr">3D concept render</span>'+(s.p?'<span class="real"><img src="'+s.p+'" alt="Real photo of '+esc(s.name)+'">Real stone</span>':'')+'<span class="heart" aria-hidden="true">♥</span></div>'+
+ '<div class="acts"><button class="lk'+(M.likes[s.id]?' on':'')+'" aria-label="Like" aria-pressed="'+!!M.likes[s.id]+'">'+svg(IC.h)+'</button><button class="shr" aria-label="Copy link to this stone">'+svg(IC.sh)+'</button><a class="qt" href="'+mailto(s)+'">Ask for a quote</a><button class="sv'+(M.saves[s.id]?' on':'')+'" aria-label="Save" aria-pressed="'+!!M.saves[s.id]+'">'+svg(IC.s)+'</button></div>'+
+ '<div class="cap"><b>'+esc(s.name)+'</b> '+esc(s.cap||USE[s.scene]+' in '+s.name+'.')+' <span class="tags">#'+esc(s.family.replace(/\s/g,''))+' #'+esc(s.tone)+'Tone #'+esc(SIC[s.scene].replace(/\s/g,''))+' #MadeInIndia</span>'+
+ '<div class="facts" style="--tc:'+(TONE[s.tone]||'#999')+'"><span>'+esc(s.tone)+' tone</span>'+(s.finish?'<span>'+esc(s.finish)+'</span>':'')+'<span>'+esc(s.size||'Cut to your sizes')+'</span><span>Made to your drawing</span></div></div><div class="more" hidden></div></article>'}
+// ---------- views
+let tab='feed',filter='all',order=rank(),shown=0;
+const view=$('view');
+function setTab(t){tab=t;for(const k of['feed','explore','saved']){$('t-'+k).setAttribute('aria-selected',k===t);$('n-'+k).setAttribute('aria-current',k===t)}draw();scrollTo({top:$('stories').offsetTop,behavior:'auto'})}
+function draw(){
+ io.disconnect();
+ if(tab==='feed'){order=rank();shown=0;view.innerHTML='<div id="feed"></div><div class="end" id="end"></div>';more()}
+ else{
+  const list=tab==='saved'?D.filter(s=>M.saves[s.id]):D.filter(s=>filter==='all'||s.family===filter||s.tone===filter);
+  const fam=['all',...COLL];const tones=Object.keys(TONE).filter(t=>D.some(s=>s.tone===t));
+  view.innerHTML=(tab==='explore'?'<div class="chips" id="chips">'+fam.map(f=>'<button data-f="'+f+'" aria-pressed="'+(filter===f)+'">'+(f==='all'?'All':f)+'</button>').join('')+tones.map(t=>'<button data-f="'+t+'" aria-pressed="'+(filter===t)+'"><span class="dot" style="background:'+TONE[t]+'"></span>'+t+'</button>').join('')+'</div>':'')+
+  (list.length?'<div class="grid">'+list.map(s=>'<button data-open="'+s.id+'"><img loading="lazy" src="'+s.t+'" alt=""><span>'+esc(s.name)+'</span></button>').join('')+'</div>':'<p class="empty">'+(tab==='saved'?'Tap the bookmark on any stone to keep it here.':'No stones match.')+'</p>')}
 }
-function drawFilters(){
- const f=[['all','All pieces','#1d1915'],...Object.entries(CAT).map(([k,v])=>[k,v[0],v[1]])];
- $('filters').innerHTML=f.map(([k,n,c])=>'<button type="button" data-f="'+k+'" style="--c:'+c+'" aria-pressed="'+(k===filter)+'">'+n+'</button>').join('');
+function more(){
+ const f=$('feed');if(!f)return;const batch=order.slice(shown,shown+6);shown+=batch.length;
+ f.insertAdjacentHTML('beforeend',batch.map(s=>postHTML(s,whyOf(s))).join(''));
+ f.querySelectorAll('.post:not([data-w])').forEach(p=>{p.dataset.w=1;io.observe(p)});
+ $('end').innerHTML=shown>=order.length?'<b>You have seen every stone</b><button class="qt" id="again" style="margin-top:12px;background:var(--gold);color:#1b1814;border-radius:99px;padding:10px 18px;font-weight:700">Show me a fresh mix</button>':'';
 }
-function drawGrid(){
- $('grid').innerHTML=P.filter(p=>filter==='all'||p.cat===filter).map(p=>'<button class="card" type="button" data-id="'+p.id+'" style="--c:'+CAT[p.cat][1]+'" aria-current="'+(p.id===cur.id)+'"><span class="pic"><img loading="lazy" src="img/'+p.img+'-after-s.webp" alt=""><span><img loading="lazy" src="img/'+p.img+'-before-s.webp" alt=""></span></span><span class="t"><span class="chip">'+CAT[p.cat][0]+'</span><b>'+esc(p.name)+'</b></span></button>').join('');
-}
-$('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;drawFilters();drawGrid()});
-$('grid').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b)return;show(P.find(p=>p.id===b.dataset.id),true)});
-range.addEventListener('input',()=>setPos(range.value));
-let drag=false;
-const fromX=x=>{const r=stage.getBoundingClientRect();return Math.max(0,Math.min(100,(x-r.left)/r.width*100))};
-stage.addEventListener('pointerdown',e=>{drag=true;setPos(fromX(e.clientX))});
-addEventListener('pointermove',e=>{if(drag)setPos(fromX(e.clientX))});
-addEventListener('pointerup',()=>drag=false);
-$('btnB').onclick=()=>setPos(100,true);
-$('btnA').onclick=()=>setPos(0,true);
-let playing=null;
-$('btnPlay').onclick=()=>{clearTimeout(playing);setPos(100,true);playing=setTimeout(()=>setPos(0,true),900)};
-addEventListener('keydown',e=>{if(e.target===range)return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const l=P.filter(p=>filter==='all'||p.cat===filter);const i=l.indexOf(cur);if(i<0)return;const n=l[(i+(e.key==='ArrowRight'?1:l.length-1))%l.length];show(n,false)}});
-drawFilters();
-let saved=null;try{saved=localStorage.getItem('sk-ba-piece')}catch(e){}
-const start=P.find(p=>p.id===location.hash.slice(1))||P.find(p=>p.id===saved)||P[0];
-cur=start;drawGrid();show(start,false);
-addEventListener('hashchange',()=>{const p=P.find(p=>p.id===location.hash.slice(1));if(p)show(p,true)});
+// ---------- dwell + auto sweep + infinite scroll
+const dwell={};
+const io=new IntersectionObserver(es=>{for(const e of es){const id=e.target.dataset.id,s=D.find(x=>x.id===id);if(!s)continue;
+ if(e.isIntersecting&&e.intersectionRatio>.6){dwell[id]=Date.now();const m=e.target.querySelector('.media');if(!m.dataset.sw){m.dataset.sw=1;sweep(m)}
+  if(e.target===$('feed')?.lastElementChild&&shown<order.length)more()}
+ else if(dwell[id]){const t=(Date.now()-dwell[id])/1000;delete dwell[id];M.seen[id]=(M.seen[id]||0)+1;if(t>2.5)signal(s,Math.min(2,t/4));else save()}}},{threshold:[0,.6]});
+function setPos(m,v,anim){m.classList.toggle('anim',!!anim);m.style.setProperty('--pos',v+'%');m.querySelector('input').value=v}
+function sweep(m){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;setPos(m,100,true);setTimeout(()=>setPos(m,0,true),950);setTimeout(()=>setPos(m,50,true),1900)}
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1600)};
+function like(post,force){const id=post.dataset.id,s=D.find(x=>x.id===id),b=post.querySelector('.lk');const on=force??!M.likes[id];
+ if(on&&!M.likes[id]){M.likes[id]=1;signal(s,3);showMore(post,s)}else if(!on&&M.likes[id]){delete M.likes[id];signal(s,-3)}
+ b.classList.toggle('on',!!M.likes[id]);b.setAttribute('aria-pressed',!!M.likes[id])}
+function showMore(post,s){const box=post.querySelector('.more');if(!box)return;const sim=D.filter(x=>x.id!==s.id&&(x.family===s.family||x.tone===s.tone)).sort(()=>Math.random()-.5).slice(0,6);if(!sim.length)return;
+ box.hidden=false;box.innerHTML='<p class="small" style="font-size:13px;font-weight:700">More like '+esc(s.name)+'</p>'+sim.map(x=>'<button class="mini" data-open="'+x.id+'"><img loading="lazy" src="'+x.t+'" alt="">'+esc(x.name)+'</button>').join('')}
+view.addEventListener('click',e=>{
+ const op=e.target.closest('[data-open]');if(op){openPost(op.dataset.open);return}
+ const ch=e.target.closest('[data-f]');if(ch){filter=ch.dataset.f;draw();return}
+ if(e.target.closest('#again')){draw();scrollTo({top:$('stories').offsetTop});return}
+ const post=e.target.closest('.post');if(!post)return;const id=post.dataset.id,s=D.find(x=>x.id===id);
+ if(e.target.closest('.lk'))like(post);
+ else if(e.target.closest('.sv')){const b=e.target.closest('.sv');if(M.saves[id]){delete M.saves[id];signal(s,-4)}else{M.saves[id]=1;signal(s,4);toast('Saved')}b.classList.toggle('on',!!M.saves[id]);b.setAttribute('aria-pressed',!!M.saves[id])}
+ else if(e.target.closest('.shr')){const u=location.href.split('#')[0]+'#'+id;navigator.clipboard?.writeText(u).then(()=>toast('Link copied'),()=>toast(u))}
+ else if(e.target.closest('.qt')){signal(s,6)}
+});
+// slider: drag, range input, double tap to like
+let drag=null,lastTap=0;
+view.addEventListener('input',e=>{const m=e.target.closest('.media');if(m)setPos(m,e.target.value)});
+view.addEventListener('pointerdown',e=>{const m=e.target.closest('.media');if(!m)return;const now=Date.now();
+ if(now-lastTap<300){const p=m.closest('.post');like(p,true);const h=m.querySelector('.heart');h.classList.remove('go');void h.offsetWidth;h.classList.add('go')}lastTap=now;drag=m});
+addEventListener('pointermove',e=>{if(!drag)return;const r=drag.getBoundingClientRect();setPos(drag,Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100)))});
+addEventListener('pointerup',()=>{if(drag){const s=D.find(x=>x.id===drag.closest('.post')?.dataset.id);if(s)signal(s,.5)}drag=null});
+addEventListener('scroll',()=>{const f=$('feed');if(tab==='feed'&&f&&innerHeight+scrollY>document.body.scrollHeight-900&&shown<order.length)more()},{passive:true});
+function openPost(id){const s=D.find(x=>x.id===id);if(!s)return;tab='feed';for(const k of['feed','explore','saved']){$('t-'+k).setAttribute('aria-selected',k==='feed');$('n-'+k).setAttribute('aria-current',k==='feed')}
+ order=[s,...rank().filter(x=>x.id!==id)];shown=0;io.disconnect();view.innerHTML='<div id="feed"></div><div class="end" id="end"></div>';more();$('feed').firstElementChild.scrollIntoView({block:'start'});scrollBy(0,-100)}
+for(const k of['feed','explore','saved']){$('t-'+k).onclick=()=>setTab(k);$('n-'+k).onclick=()=>setTab(k)}
+// ---------- stories
+const ST=COLL.map(c=>({c,items:D.filter(s=>s.family===c||(c==='Pieces'&&s.scene==='piece'))})).filter(x=>x.items.length);
+function drawStories(){$('stories').innerHTML=ST.map((x,i)=>'<button class="story'+(M.stories[x.c]?' seen':'')+'" data-st="'+i+'"><span class="rg"><img src="'+(x.items[0].p||x.items[0].t)+'" alt=""></span>'+esc(x.c)+'</button>').join('')}
+let sv={g:0,i:0,t:0,start:0,paused:false,raf:0};const DUR=4500;
+function svShow(){const g=ST[sv.g],s=g.items[sv.i];$('svImg').src=s.a;$('svImg').alt=s.name+' (3D concept render)';$('svTitle').textContent=g.c;$('svName').textContent=s.name;$('svQuote').href=mailto(s);
+ $('svBars').innerHTML=g.items.map((_,k)=>'<i><b style="width:'+(k<sv.i?100:0)+'%"></b></i>').join('');sv.start=performance.now();sv.el=null;M.seen[s.id]=(M.seen[s.id]||0)+.3;signal(s,.4)}
+function svTick(t){if(!$('sv').classList.contains('open'))return;if(sv.paused){sv.start+=t-(sv.last||t)}sv.last=t;const p=Math.min(1,(t-sv.start)/DUR);const bar=$('svBars').children[sv.i]?.firstChild;if(bar)bar.style.width=p*100+'%';if(p>=1)svStep(1);sv.raf=requestAnimationFrame(svTick)}
+function svStep(d){const g=ST[sv.g];sv.i+=d;if(sv.i<0){if(sv.g>0){sv.g--;sv.i=ST[sv.g].items.length-1}else sv.i=0}else if(sv.i>=g.items.length){M.stories[g.c]=1;save();if(sv.g<ST.length-1){sv.g++;sv.i=0;M.stories[ST[sv.g].c]=1}else{svClose();return}}svShow()}
+function svOpen(g){sv.g=g;sv.i=0;M.stories[ST[g].c]=1;save();$('sv').classList.add('open');document.body.style.overflow='hidden';svShow();sv.last=0;cancelAnimationFrame(sv.raf);sv.raf=requestAnimationFrame(svTick);$('svX').focus()}
+function svClose(){$('sv').classList.remove('open');document.body.style.overflow='';cancelAnimationFrame(sv.raf);drawStories()}
+$('stories').onclick=e=>{const b=e.target.closest('[data-st]');if(b)svOpen(+b.dataset.st)};
+$('svX').onclick=svClose;$('svPrev').onclick=()=>svStep(-1);$('svNext').onclick=()=>svStep(1);
+const bef=$('svBefore');const hold=on=>{const s=ST[sv.g].items[sv.i];sv.paused=on;$('svImg').src=on?s.b:s.a;bef.textContent=on?'Showing before':'Show before'};
+bef.addEventListener('pointerdown',e=>{e.preventDefault();hold(true)});bef.addEventListener('pointerup',()=>hold(false));bef.addEventListener('pointerleave',()=>sv.paused&&hold(false));
+bef.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();hold(true)}});bef.addEventListener('keyup',()=>hold(false));
+$('svQuote').addEventListener('click',()=>signal(ST[sv.g].items[sv.i],6));
+addEventListener('keydown',e=>{if(!$('sv').classList.contains('open'))return;if(e.key==='Escape')svClose();if(e.key==='ArrowRight')svStep(1);if(e.key==='ArrowLeft')svStep(-1)});
+// ---------- start
+drawStories();
+const h=location.hash.slice(1);
+if(h&&D.some(s=>s.id===h))openPost(h);else draw();
+addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(D.some(s=>s.id===id))openPost(id)});
 }
 </script>
 </body>
