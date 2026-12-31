@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stoneking before and after</title>
+<meta name="claude:search" content="An interactive before-and-after viewer for solid natural stone pieces: basins, kitchen islands, doorways, tables and garden pieces. A buyer picks a piece, drags a slider across a 3D concept render to compare the room before and after, reads the stone, finish and size, and asks for a quote by email. Bold sandstone-red header, stone-coloured category chips, mobile first.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f2ec,#16130f);--ink:light-dark(#1d1915,#f3eee7);--panel:light-dark(#ffffff,#221e19);--line:light-dark(#e4dccf,#3a332b);
+--red:#a8402a;--redd:#7d2c1c;--gold:#f2b33d;
+--basins:#1f8a86;--islands:#d9962a;--doorways:#3d4fa8;--tables:#bf5530;--garden:#4f7a32;--room:#7a3e6e}
+:root{--mute:light-dark(#625a50,#b8aea0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Figtree,sans-serif;line-height:1.08;margin:0}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+header{background:var(--red);color:#fff8f0;padding:18px 0 22px;background-image:radial-gradient(circle at 85% 0,#c2563b 0,transparent 55%)}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top img{height:44px;width:auto;background:#fff;border-radius:10px;padding:4px 8px}
+.brand{font-weight:700;font-size:15px}.brand span{display:block;font-weight:400;opacity:.85;font-size:13px}
+header h1{font-size:clamp(30px,6vw,50px);margin:18px 0 8px;max-width:16ch}
+header p{margin:0;max-width:60ch;opacity:.92}
+main{padding:18px 0 0}
+.stagebox{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:860px){.stagebox{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;border-radius:18px;overflow:hidden;background:#000;touch-action:pan-y;user-select:none;-webkit-user-select:none;box-shadow:0 10px 30px #0003}
+.stage img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.stage .after{position:absolute;inset:0;clip-path:inset(0 0 0 var(--pos,50%))}
+.stage.anim .after{transition:clip-path .7s ease}.stage.anim .handle{transition:left .7s ease}
+.handle{position:absolute;top:0;bottom:0;left:var(--pos,50%);width:0;pointer-events:none}
+.handle::before{content:"";position:absolute;top:0;bottom:0;left:-1.5px;width:3px;background:#fff;box-shadow:0 0 8px #0006}
+.knob{position:absolute;top:50%;left:0;transform:translate(-50%,-50%);width:52px;height:52px;border-radius:50%;background:#fff;color:#1d1915;display:grid;place-items:center;font-weight:700;font-size:20px;box-shadow:0 4px 14px #0005}
+.tag{position:absolute;top:12px;padding:5px 11px;border-radius:99px;font-weight:700;font-size:13px;color:#fff;pointer-events:none}
+.tag.b{left:12px;background:#000a}.tag.a{right:12px;background:var(--c,#1f8a86)}
+.render{position:absolute;left:12px;bottom:12px;padding:4px 10px;border-radius:8px;background:#000b;color:#fff;font-size:13px;pointer-events:none}
+.stage input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.stage input:focus-visible+.handle .knob{outline:3px solid var(--gold);outline-offset:3px}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+button,.btn{font:600 15px Figtree,sans-serif;border-radius:12px;min-height:44px;padding:10px 16px;border:2px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+button:focus-visible,.btn:focus-visible,.card:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.info{background:var(--panel);border-radius:18px;padding:20px;border-top:8px solid var(--c,#1f8a86)}
+.chip{display:inline-block;font-size:13px;font-weight:700;color:#fff;background:var(--c);padding:3px 10px;border-radius:99px}
+.info h2{font-size:clamp(22px,3.2vw,30px);margin:10px 0 6px}
+.info p.lede{margin:0 0 14px;color:var(--mute)}
+dl{margin:0;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px 12px;font-size:15px}
+dt{font-weight:700;color:var(--c)}dd{margin:0}
+.drawing{margin:14px 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--c) 14%,transparent);font-weight:700}
+.quote{background:var(--gold);border-color:var(--gold);color:#1d1915;width:100%;justify-content:center;font-size:17px}
+.mail{font-size:13px;color:var(--mute);margin:8px 0 0;text-align:center}
+.small{font-size:13px;color:var(--mute)}
+.pick{margin:34px 0 0}
+.pick h2{font-size:clamp(24px,3.6vw,34px)}
+.filters{display:flex;gap:8px;overflow-x:auto;padding:14px 0 6px;scrollbar-width:none}
+.filters button{flex:none;border-radius:99px}
+.filters button[aria-pressed=true]{background:var(--c,#1d1915);border-color:var(--c,#1d1915);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;padding:8px 0 10px}
+.card{all:unset;box-sizing:border-box;cursor:pointer;background:var(--panel);border-radius:16px;overflow:hidden;border:3px solid transparent;display:flex;flex-direction:column}
+.card[aria-current=true]{border-color:var(--c)}
+.card .pic{position:relative;aspect-ratio:16/10;overflow:hidden}
+.card img{width:100%;height:100%;object-fit:cover;display:block}
+.card .pic span{position:absolute;inset:0;opacity:0;transition:opacity .4s}
+.card:hover .pic span{opacity:1}
+.card .t{padding:10px 12px 12px}.card b{display:block;font-size:16px;line-height:1.25}
+.card .chip{margin-bottom:6px}
+.steps{background:#2a2420;color:#f3eee7;margin-top:36px;padding:30px 0}
+.steps h2{font-size:clamp(24px,3.6vw,34px);margin-bottom:16px}
+.srow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:760px){.srow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.srow div{background:#3a322c;border-radius:14px;padding:14px;border-left:6px solid var(--k)}
+.srow b{display:block;font-size:16px;margin-bottom:4px}.srow p{margin:0;font-size:15px;color:#d9d0c3}
+footer{background:var(--red);color:#fff8f0;padding:24px 0 30px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center}
+footer a{font-weight:600}
+footer p{flex-basis:100%;margin:6px 0 0;font-size:13px;opacity:.9}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="top"><img src="img/logo.png" alt="Stoneking Exports logo"><div class="brand">Stoneking Exports<span>Natural stone from India, since 1976</span></div></div>
+  <h1>See the stone change the room</h1>
+  <p>Pick a piece. Drag the line across the picture to see the same room before and after, in solid Indian stone.</p>
+ </div>
+</header>
+<main class="wrap">
+ <section class="stagebox" aria-label="Before and after viewer">
+  <div>
+   <div class="stage" id="stage">
+    <img id="imgB" alt="">
+    <img id="imgA" class="after" alt="">
+    <input id="range" type="range" min="0" max="100" value="50" aria-label="Move the line to compare before and after">
+    <div class="handle"><div class="knob" aria-hidden="true">⇆</div></div>
+    <span class="tag b">Before</span><span class="tag a">After</span>
+    <span class="render">3D concept render</span>
+   </div>
+   <div class="ctrl">
+    <button id="btnB" type="button">Show before</button>
+    <button id="btnA" type="button">Show after</button>
+    <button id="btnPlay" type="button">Play the change</button>
+   </div>
+  </div>
+  <aside class="info" id="info" aria-live="polite"></aside>
+ </section>
+
+ <section class="pick" aria-label="All pieces">
+  <h2>Pick a piece</h2>
+  <div class="filters" id="filters" role="toolbar" aria-label="Filter pieces"></div>
+  <div class="grid" id="grid"></div>
+  <p class="small">Every picture here is a 3D concept render made by Stoneking with photos of our own stones. They are not photos of finished pieces or real sites. Sizes are a guide; each piece is made to your approved drawing.</p>
+ </section>
+</main>
+
+<section class="steps">
+ <div class="wrap">
+  <h2>How a piece is made for you</h2>
+  <div class="srow">
+   <div style="--k:#1f8a86"><b>1. Send the drawing</b><p>Size, use and finish. A sketch or a reference picture is fine to start.</p></div>
+   <div style="--k:#d9962a"><b>2. Pick the stone</b><p>We suggest stones that suit kitchens, wet areas or outdoors.</p></div>
+   <div style="--k:#3d4fa8"><b>3. Approve a sample</b><p>You see the stone before production. Natural stone varies piece to piece.</p></div>
+   <div style="--k:#bf5530"><b>4. Crated and shipped</b><p>Export crating from India, with freight quoted early for heavy pieces.</p></div>
+  </div>
+ </div>
+</section>
+
+<footer>
+ <div class="wrap">
+  <b>Stoneking Exports Pvt Ltd, since 1976</b>
+  <a href="https://stoneking-site.netlify.app">stoneking-site.netlify.app</a>
+  <a href="https://www.instagram.com/stonekingexports/">Instagram: stonekingexports</a>
+  <a href="mailto:marble.majestyy@gmail.com">marble.majestyy@gmail.com</a>
+  <p>3D concept renders, not photos of finished work. Stone surfaces use Stoneking's own stone photos.</p>
+ </div>
+</footer>
+
+<script>
+{
+const CAT={room:['Whole room','var(--room)'],basins:['Basins','var(--basins)'],islands:['Islands','var(--islands)'],doorways:['Doorways','var(--doorways)'],tables:['Tables','var(--tables)'],garden:['Garden','var(--garden)']};
+const P=[
+ {id:'kitchen',cat:'room',name:'A whole kitchen in stone',lede:'One plain kitchen, then the same room with a sandstone wall, a carved basin, a marble island and a marble doorway.',img:'kitchen',stone:'Beige sandstone wall and basin, beige marble island, white marble doorway, grey marble worktop',finish:'Honed throughout; textured sandstone wall',size:'Planned to your kitchen drawing',b:'Plain grey cabinets, thin polished top',a:'Stone used as the room itself'},
+ {id:'kitchen-side',cat:'room',name:'The same kitchen, island side',lede:'A second view of the stone kitchen, from beside the island.',img:'kitchen-hero',stone:'Beige marble island, beige sandstone wall, grey marble worktop',finish:'Honed, rounded island edges',size:'Planned to your kitchen drawing',b:'Plain island with a thin polished top',a:'One stone island as the centre'},
+ {id:'sandstone-basin',cat:'basins',name:'Carved sandstone basin',lede:'A basin carved from one block of beige sandstone, set on a honed marble worktop.',img:'basin-sand',stone:'Beige sandstone basin on grey marble',finish:'Honed bowl, natural textured outside',size:'About 600 to 1000 mm long (guide)',b:'Steel sink in a thin top',a:'Basin carved from one block'},
+ {id:'trough-basin',cat:'basins',name:'White marble trough basin',lede:'A vanity in white marble, with a trough basin carved from one block and a marble splash wall.',img:'basin',stone:'White marble',finish:'Honed, smooth honed bowl',size:'About 600 to 1200 mm long (guide)',b:'Laminate counter, small ceramic bowl',a:'White marble counter and trough basin'},
+ {id:'marble-island',cat:'islands',name:'Beige marble block island',lede:'A thick honed island with rounded edges, so it reads as one block of stone.',img:'island-beige',stone:'Beige marble',finish:'Honed, rounded (bullnose) edges',size:'About 1800 to 3000 mm long (guide)',b:'Painted island with a thin polished top',a:'One block of beige marble'},
+ {id:'jaisalmer-island',cat:'islands',name:'Jaisalmer Yellow waterfall island',lede:'The top and both ends are mitred so the whole island reads as one warm stone.',img:'island',stone:'Jaisalmer Yellow',finish:'Honed, not polished; leathered on request',size:'About 1800 to 3000 mm long (guide)',b:'Painted island, thin laminate top',a:'Jaisalmer Yellow with waterfall ends'},
+ {id:'marble-doorway',cat:'doorways',name:'White marble doorway',lede:'A white marble door surround next to a beige sandstone feature wall.',img:'door-white',stone:'White marble surround, beige sandstone wall',finish:'Honed marble, textured sandstone',size:'Openings about 900 to 1500 mm wide (guide)',b:'Plain painted opening and wall',a:'Marble surround and sandstone wall'},
+ {id:'panda-doorway',cat:'doorways',name:'Panda White doorway and fluted wall',lede:'A Panda White marble door surround beside a fluted grey marble wall, flutes cut on CNC machines.',img:'doorway',stone:'Panda White and grey marble',finish:'Honed; flutes cut on CNC',size:'Openings about 900 to 1500 mm wide (guide)',b:'Plain painted opening',a:'Panda White surround and fluted wall'},
+ {id:'block-dining',cat:'tables',name:'Black marble block dining table',lede:'A thick black marble top on one solid block base, in place of a table on four legs.',img:'table',stone:'Black marble',finish:'Honed top, softened edges',size:'About 1600 to 2400 mm long (guide)',b:'Wooden table on four legs',a:'Black marble top on a solid block'},
+ {id:'block-coffee',cat:'tables',name:'Kota Grey and basalt block coffee table',lede:'Two solid blocks, one Kota Grey and one basalt, used as a low coffee table.',img:'coffee',stone:'Kota Grey and basalt',finish:'Honed top, natural textured sides',size:'About 900 to 1200 mm long (guide)',b:'Glass top on thin metal legs',a:'Two solid stone blocks'},
+ {id:'basalt-bowl',cat:'garden',name:'Basalt water bowl courtyard',lede:'A basalt water bowl and planters on Kota Grey paving, against a red sandstone wall.',img:'garden',stone:'Basalt, red sandstone wall, Kota Grey paving',finish:'Natural textured; honed paving',size:'Bowl about 800 to 1200 mm across (guide)',b:'Concrete path and painted wall',a:'Basalt bowl, planters and stone wall'}
+];
+const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const stage=$('stage'),range=$('range');
+let cur=P[0],filter='all';
+function setPos(v,anim){stage.classList.toggle('anim',!!anim);stage.style.setProperty('--pos',v+'%');range.value=v}
+function show(p,scroll){
+ cur=p;const c=CAT[p.cat][1];
+ document.documentElement.style.setProperty('--c',c);stage.style.setProperty('--c',c);
+ $('imgB').src='img/'+p.img+'-before.webp';$('imgB').alt='Before: '+p.b+' (3D concept render)';
+ $('imgA').src='img/'+p.img+'-after.webp';$('imgA').alt='After: '+p.a+' (3D concept render)';
+ stage.style.aspectRatio=['basin','island','doorway','table'].includes(p.img)?'1.4':'1.6';
+ setPos(50);
+ const subj=encodeURIComponent('Quote request: '+p.name);
+ const body=encodeURIComponent('Hello Stoneking,\n\nI would like a quote for: '+p.name+'.\n\nSize:\nQuantity:\nStone and finish:\nDelivery city and country:\n\nThank you');
+ $('info').style.setProperty('--c',c);
+ $('info').innerHTML='<span class="chip" style="--c:'+c+'">'+esc(CAT[p.cat][0])+'</span><h2>'+esc(p.name)+'</h2><p class="lede">'+esc(p.lede)+'</p><dl><dt>Stone</dt><dd>'+esc(p.stone)+'</dd><dt>Finish</dt><dd>'+esc(p.finish)+'</dd><dt>Size</dt><dd>'+esc(p.size)+'</dd><dt>Before</dt><dd>'+esc(p.b)+'</dd><dt>After</dt><dd>'+esc(p.a)+'</dd></dl><div class="drawing">Made to your drawing</div><a class="btn quote" href="mailto:marble.majestyy@gmail.com?subject='+subj+'&body='+body+'">Ask for a quote</a><p class="mail">Or write to marble.majestyy@gmail.com with the piece name.</p>';
+ document.querySelectorAll('.card').forEach(k=>k.setAttribute('aria-current',k.dataset.id===p.id));
+ try{localStorage.setItem('sk-ba-piece',p.id)}catch(e){}
+ if(scroll)stage.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+}
+function drawFilters(){
+ const f=[['all','All pieces','#1d1915'],...Object.entries(CAT).map(([k,v])=>[k,v[0],v[1]])];
+ $('filters').innerHTML=f.map(([k,n,c])=>'<button type="button" data-f="'+k+'" style="--c:'+c+'" aria-pressed="'+(k===filter)+'">'+n+'</button>').join('');
+}
+function drawGrid(){
+ $('grid').innerHTML=P.filter(p=>filter==='all'||p.cat===filter).map(p=>'<button class="card" type="button" data-id="'+p.id+'" style="--c:'+CAT[p.cat][1]+'" aria-current="'+(p.id===cur.id)+'"><span class="pic"><img loading="lazy" src="img/'+p.img+'-after-s.webp" alt=""><span><img loading="lazy" src="img/'+p.img+'-before-s.webp" alt=""></span></span><span class="t"><span class="chip">'+CAT[p.cat][0]+'</span><b>'+esc(p.name)+'</b></span></button>').join('');
+}
+$('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;drawFilters();drawGrid()});
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b)return;show(P.find(p=>p.id===b.dataset.id),true)});
+range.addEventListener('input',()=>setPos(range.value));
+let drag=false;
+const fromX=x=>{const r=stage.getBoundingClientRect();return Math.max(0,Math.min(100,(x-r.left)/r.width*100))};
+stage.addEventListener('pointerdown',e=>{drag=true;setPos(fromX(e.clientX))});
+addEventListener('pointermove',e=>{if(drag)setPos(fromX(e.clientX))});
+addEventListener('pointerup',()=>drag=false);
+$('btnB').onclick=()=>setPos(100,true);
+$('btnA').onclick=()=>setPos(0,true);
+let playing=null;
+$('btnPlay').onclick=()=>{clearTimeout(playing);setPos(100,true);playing=setTimeout(()=>setPos(0,true),900)};
+addEventListener('keydown',e=>{if(e.target===range)return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const l=P.filter(p=>filter==='all'||p.cat===filter);const i=l.indexOf(cur);if(i<0)return;const n=l[(i+(e.key==='ArrowRight'?1:l.length-1))%l.length];show(n,false)}});
+drawFilters();
+let saved=null;try{saved=localStorage.getItem('sk-ba-piece')}catch(e){}
+const start=P.find(p=>p.id===location.hash.slice(1))||P.find(p=>p.id===saved)||P[0];
+cur=start;drawGrid();show(start,false);
+addEventListener('hashchange',()=>{const p=P.find(p=>p.id===location.hash.slice(1));if(p)show(p,true)});
+}
+</script>
+</body>
+</html>
